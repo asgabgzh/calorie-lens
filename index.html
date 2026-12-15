@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -279,7 +279,39 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .donebtn{width:100%;margin-top:12px;padding:11px;border-radius:11px;background:var(--brand);color:#fff;font-weight:600;font-size:14px;box-shadow:0 6px 16px -8px rgba(22,163,74,.9)}
 .donebtn:hover{background:#15803d}
 .donebtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-.trainmeta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:2px 0 6px}
+.trainmeta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:2px 0 6px;align-items:center}
+/* ---- 训练日历 ---- */
+.calbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.calbar b{font-size:15px;min-width:92px;text-align:center}
+.calhd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:11px;color:var(--ink3);text-align:center;margin-bottom:4px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cc{position:relative;min-height:48px;border-radius:10px;border:1px solid transparent;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 0;color:var(--ink2)}
+.cc.empty{background:transparent;border:0;min-height:0}
+.cc:hover{border-color:var(--line)}
+.cc.today{box-shadow:inset 0 0 0 1.5px var(--brand)}
+.cc.sel{background:rgba(22,163,74,.13);border-color:var(--brand)}
+.cc .cdn{font-weight:600;font-size:13px;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
+.cc .cdt{font-size:10px;line-height:1;padding:2px 5px;border-radius:999px;color:#fff;background:var(--ink3)}
+.cc .cdt[data-d="d1"]{background:#dc2626}
+.cc .cdt[data-d="d2"]{background:#0891b2}
+.cc .cdt[data-d="d3"]{background:#d97706}
+.cc.done{background:rgba(22,163,74,.08)}
+.cc .cdok{position:absolute;top:2px;right:4px;font-size:10px;font-weight:700;color:var(--ok)}
+.calact{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.calinfo{font-size:12.5px;color:var(--ink2);margin-bottom:8px}
+.calsel{display:flex;flex-wrap:wrap;gap:6px}
+.calsel button{padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:12px;color:var(--ink2)}
+.calsel button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:600}
+.donebtn.ghost{background:var(--card);color:var(--ok);border:1px solid var(--brand);box-shadow:none}
+/* ---- 每日搭配 ---- */
+.planmeal{margin:10px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.planhead{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;background:var(--soft);font-size:13px;font-weight:600}
+.planhead .pk{margin-left:auto;color:var(--ink2);font-weight:600;font-variant-numeric:tabular-nums}
+.planadd{width:auto;padding:0 11px;height:30px;font-size:12px}
+.pitems{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px}
+.pitem{font-size:12px;color:var(--ink2);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 9px;line-height:1.35}
+.pitem b{color:var(--ink);font-weight:600}
+.plantotal{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12.5px;color:var(--ink2)}
 .histrow{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .histrow:last-child{border-bottom:0}
 .histrow .hd{color:var(--ink3);font-size:12px}
@@ -410,6 +442,12 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
           <div class="readout" id="readout"></div>
           <p class="note" id="palNote"></p>
         </div>
+
+        <div class="card">
+          <h2>热量缺口 <span class="r" id="defHint"></span></h2>
+          <div id="deficitBody"></div>
+          <p class="note">缺口 = TDEE（每日总消耗）− 今日摄入；TDEE = BMR × 活动系数。1 kg 体脂 ≈ 7700 kcal 是经验换算，个体差异大，仅作估算。</p>
+        </div>
       </div>
       <div>
         <div class="card">
@@ -430,6 +468,13 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
         </div>
       </div>
     </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>每日搭配推荐 <span class="r" id="planHint"></span></h2>
+      <div class="mealseg" id="planDaySeg"></div>
+      <div id="planBody"></div>
+      <p class="note">搭配来自「记录」页的食物库，按你的目标热量等比调整（可拆成单餐加入）；每天一套，7 天一循环。仅作参考，按自己的口味和作息替换同类食物即可。</p>
+    </div>
   </section>
 
   <!-- ============ 训练 ============ -->
@@ -437,8 +482,19 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
     <div class="grid2">
       <div>
         <div class="card">
-          <h2>新手三分化 · 三练循环 <span class="r" id="trainHint"></span></h2>
-          <div class="mealseg" id="daySeg"></div>
+          <h2>训练日历 <span class="r" id="trainHint"></span></h2>
+          <div class="calbar">
+            <button type="button" class="iconbtn" id="calPrev" aria-label="上个月">‹</button>
+            <b id="calTitle"></b>
+            <button type="button" class="iconbtn" id="calNext" aria-label="下个月">›</button>
+            <button type="button" class="iconbtn" id="calTpl" style="width:auto;padding:0 10px;height:30px;font-size:12px;margin-left:auto">按一/三/五排满本月</button>
+          </div>
+          <div class="calhd"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div class="calgrid" id="calGrid"></div>
+          <div class="calact" id="calAct"></div>
+        </div>
+        <div class="card">
+          <h2 id="dayTitle"></h2>
           <div id="trainDay"></div>
         </div>
       </div>
@@ -472,6 +528,8 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
           <div class="src"><div class="sn">D</div><div class="sb"><b>WHO/FAO · Diet, Nutrition and the Prevention of Chronic Diseases (TRS 916, 2003)</b><br><a href="https://www.who.int/publications/i/item/924120916X" target="_blank" rel="noopener">who.int/publications/i/item/924120916X</a><br><em>三大营养素供能比区间、膳食纤维 25–40 g/日</em></div></div>
           <div class="src"><div class="sn">E</div><div class="sb"><b>Codex Alimentarius · 营养标签指南 CAC/GL 2-1985</b><br><a href="https://codex.fao.org/codex-texts/find-a-codex-text" target="_blank" rel="noopener">codex.fao.org · 检索 CAC/GL 2-1985</a><br><em>能量换算系数：碳水 4、蛋白 4、脂肪 9、乙醇 7、膳食纤维 2 kcal/g</em></div></div>
           <div class="src"><div class="sn">F</div><div class="sb"><b>FAO/WHO INFOODS 食物成分数据体系</b><br><a href="https://www.fao.org/food-composition/infoods/en" target="_blank" rel="noopener">fao.org/food-composition/infoods</a> · <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener">USDA FoodData Central</a><br><em>《中国食物成分表》第 6 版（中国疾控中心营养与健康所）</em></div></div>
+          <div class="src"><div class="sn">H</div><div class="sb"><b>Mifflin &amp; St Jeor · 静息能量消耗预测公式 (1990)</b><br><a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov/2305711</a><br><em>成人 BMR：男 10×体重 + 6.25×身高 − 5×年龄 + 5；女 … − 161（未成年人仍用 Schofield）</em></div></div>
+          <div class="src"><div class="sn">I</div><div class="sb"><b>1 kg 体脂 ≈ 7700 kcal</b><br><em>Wishnofsky (1958) 经验换算，用于把每日缺口折算成每周体重变化；个体差异大，只作估算</em></div></div>
         </div>
         <div class="card">
           <h2>图标与许可</h2>
@@ -809,7 +867,7 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
     ['2.00','高度活动（体力劳动或每天高强度训练）','2.00–2.40']
   ];
   var FV_TARGET = 400, FIB_MIN = 25;
-  var P_REF = [10, 15], F_REF = [15, 30], C_REF = [55, 75];
+  var P_REF = [10, 20], F_REF = [15, 30], C_REF = [55, 75];
   var SPLIT = { p: 15, f: 30, c: 55 };
   var LS = 'calorielens.v1';
 
@@ -952,12 +1010,13 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
       date: todayStr(),
       meal: guessMeal(),
       theme: '',
-      profile: { sex: 'm', age: 30, h: 172, w: 68, pal: 1.4 },
+      profile: { sex: 'm', age: 30, h: 172, w: 68, pal: 1.4, goalW: null },
       target: null,
       logs: [],
       custom: [],
       freq: {},
-      train: { history: [], checks: {}, viewDay: null }
+      planDay: null,
+      train: { history: [], checks: {}, calendar: {}, done: {}, selDate: null, viewMonth: null }
     };
   }
   function loadState() {
@@ -975,11 +1034,15 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
       m.logs = Array.isArray(s.logs) ? s.logs.filter(function (l) { return l && l.per && l.g > 0; }) : [];
       m.custom = Array.isArray(s.custom) ? s.custom : [];
       m.freq = (s.freq && typeof s.freq === 'object') ? s.freq : {};
+      m.planDay = (typeof s.planDay === 'number') ? s.planDay : null;
       if (s.train && typeof s.train === 'object') {
         m.train = {
           history: Array.isArray(s.train.history) ? s.train.history : [],
           checks: (s.train.checks && typeof s.train.checks === 'object') ? s.train.checks : {},
-          viewDay: s.train.viewDay || null
+          calendar: (s.train.calendar && typeof s.train.calendar === 'object') ? s.train.calendar : {},
+          done: (s.train.done && typeof s.train.done === 'object') ? s.train.done : {},
+          selDate: s.train.selDate || null,
+          viewMonth: s.train.viewMonth || null
         };
       }
       if (s.profile) {
@@ -988,6 +1051,7 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
           age: +s.profile.age || d.profile.age,
           h: +s.profile.h || d.profile.h,
           w: +s.profile.w || d.profile.w,
+          goalW: s.profile.goalW ? +s.profile.goalW : null,
           pal: +s.profile.pal || d.profile.pal
         };
       }
@@ -1009,23 +1073,23 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
     try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) { /* 隐私模式等 */ }
   }
 
-  /* ================= 代谢计算 ================= */
+  /* ================= 代谢计算 =================
+     成人：Mifflin-St Jeor (1990)  BMR = 10×体重 + 6.25×身高 − 5×年龄 + (男 +5 / 女 −161)
+     未成年人：沿用 Schofield (1985) 年龄-体重公式
+     每日总消耗 TDEE = BMR × 活动系数（PAL）；减脂缺口 = TDEE − 摄入；1 kg 体脂 ≈ 7700 kcal */
   function calcBMR(p) {
-    var w = +p.w || 60, age = +p.age || 30;
+    var w = +p.w || 60, h = +p.h || 170, age = +p.age || 30;
+    if (age >= 18) {
+      return 10 * w + 6.25 * h - 5 * age + (p.sex === 'f' ? -161 : 5);
+    }
     if (p.sex === 'm') {
       if (age < 3) return 60.9 * w - 54;
       if (age < 10) return 22.7 * w + 495;
-      if (age < 18) return 17.5 * w + 651;
-      if (age < 30) return 15.3 * w + 679;
-      if (age < 60) return 11.6 * w + 879;
-      return 13.5 * w + 487;
+      return 17.5 * w + 651;
     }
     if (age < 3) return 61.0 * w - 51;
     if (age < 10) return 22.5 * w + 499;
-    if (age < 18) return 12.2 * w + 746;
-    if (age < 30) return 14.7 * w + 496;
-    if (age < 60) return 8.7 * w + 829;
-    return 10.5 * w + 596;
+    return 12.2 * w + 746;
   }
   function recommendTarget() {
     var t = calcBMR(state.profile) * (+state.profile.pal || 1.4);
@@ -1501,7 +1565,7 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
       '<div class="ro"><div class="rok">健康体重范围</div><div class="rov" style="font-size:15px">' + fmt(18.5 * hM * hM) + '–' + fmt(24.9 * hM * hM) + '<small>kg</small></div></div>';
 
     var palOpt = PAL_OPTS.filter(function (o) { return +o[0] === +p.pal; })[0] || PAL_OPTS[0];
-    $('#palNote').innerHTML = 'FAO/WHO/UNU 2004 把 PAL 分为三档：久坐型 <b>1.40–1.69</b>、活动型 <b>1.70–1.99</b>、剧烈活动 <b>2.00–2.40</b>。当前选择 ' + palOpt[0] +
+    $('#palNote').innerHTML = 'BMR 按 Mifflin-St Jeor（1990）计算；FAO/WHO/UNU 2004 把 PAL 分为三档：久坐型 <b>1.40–1.69</b>、活动型 <b>1.70–1.99</b>、剧烈活动 <b>2.00–2.40</b>。当前选择 ' + palOpt[0] +
       '（' + palOpt[2] + '），能量需要量 = ' + fmt(bmr) + ' × ' + palOpt[0] + ' ≈ ' + fmt(tdee) + ' kcal。';
 
     if (document.activeElement !== $('#fTarget')) $('#fTarget').value = state.target || rec;
@@ -1517,6 +1581,235 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
       '<div class="kv"><span class="k">膳食纤维（14 g/1000 kcal）</span><span class="v">' + fmt(tgt / 1000 * 14) + ' g</span></div>' +
       '<div class="kv"><span class="k">蔬果</span><span class="v">≥ 400 g</span></div>' +
       '<div class="kv"><span class="k">添加糖（游离糖上限 10%）</span><span class="v">≤ ' + fmt(tgt * 0.10 / 4) + ' g</span></div>';
+
+    renderDeficit();
+    renderPlan();
+  }
+
+  /* ================= 热量缺口 ================= */
+  function renderDeficit() {
+    var el = $('#deficitBody');
+    if (!el) return;
+    // 正在输入目标体重时不重绘，避免丢失光标
+    if (document.activeElement && document.activeElement.id === 'goalW') return;
+
+    var p = state.profile;
+    var bmr = calcBMR(p), pal = +p.pal || 1.4, tdee = bmr * pal;
+    var t = totals();
+    var hasLog = state.logs.length > 0;
+    var intake = hasLog ? t.kcal : null;
+    var def = hasLog ? tdee - intake : null;
+    var floor = Math.max(p.sex === 'f' ? 1200 : 1500, bmr);
+    var rec500 = Math.max(tdee - 500, floor);
+    var goalW = +p.goalW || null;
+
+    var html =
+      '<div class="readout" style="margin-top:0">' +
+        '<div class="ro"><div class="rok">每日总消耗 TDEE</div><div class="rov">' + fmt(tdee) + '<small>kcal</small></div></div>' +
+        '<div class="ro"><div class="rok">今日摄入</div><div class="rov">' + (hasLog ? fmt(intake) : '—') + '<small>kcal</small></div></div>' +
+        '<div class="ro ' + (def !== null && def >= 0 ? 'hl' : '') + '"><div class="rok">今日缺口</div><div class="rov">' +
+          (def === null ? '—' : fmt(def)) + '<small>kcal</small></div></div>' +
+      '</div>';
+
+    if (def === null) {
+      html += '<p class="note">今天还没记录饮食。先去「记录」页记一笔，这里就会实时算出 <b>TDEE − 今日摄入</b> 的缺口。</p>';
+    } else {
+      var weekKg = def * 7 / 7700;
+      html += '<div class="kv"><span class="k">缺口（消耗 − 摄入）</span><span class="v">' +
+          (def >= 0 ? '−' : '+') + fmt(Math.abs(def)) + ' kcal</span></div>' +
+        '<div class="kv"><span class="k">折算体重变化</span><span class="v">' +
+          (weekKg >= 0 ? '≈ 每周 −' : '≈ 每周 +') + fmt(Math.abs(weekKg), 2) + ' kg</span></div>';
+      if (def > 1000) {
+        html += '<p class="note" style="color:var(--over)">缺口超过 1000 kcal，偏大。建议控制在 300–500 kcal/天，至少吃到 BMR（' + fmt(bmr) + ' kcal）。</p>';
+      } else if (def < 0) {
+        html += '<p class="note" style="color:var(--warn)">今天摄入高于消耗，是热量盈余。想减脂的话，先减掉含糖饮料和零食最省事。</p>';
+      } else if (def < 200) {
+        html += '<p class="note">缺口偏小（' + fmt(def) + ' kcal）。减脂建议 300–500 kcal/天，多走 3000 步或每周加两次训练就能补上。</p>';
+      }
+    }
+
+    html +=
+      '<div class="kv"><span class="k">减脂建议摄入（TDEE − 500）</span><span class="v">' + fmt(rec500) + ' kcal</span></div>' +
+      '<div class="kv"><span class="k">安全下限（不低于 BMR / 性别下限）</span><span class="v">' + fmt(floor) + ' kcal</span></div>' +
+      '<div class="kv"><span class="k">目标体重</span><span class="v"><input id="goalW" type="number" min="30" max="250" step="0.5" value="' +
+        (goalW || '') + '" placeholder="如 65" style="width:76px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--soft);text-align:right;font-variant-numeric:tabular-nums"> kg</span></div>';
+
+    if (goalW && Math.abs(goalW - p.w) >= 0.1) {
+      var diff = p.w - goalW;
+      var days = Math.round(Math.abs(diff) * 7700 / 500);
+      html += '<p class="note">' + (diff > 0 ? '需减 ' + fmt(diff, 1) + ' kg' : '需增 ' + fmt(-diff, 1) + ' kg') +
+        '；按每天 500 kcal ' + (diff > 0 ? '缺口' : '盈余') + '，约 ' + Math.max(1, Math.round(days / 7)) + ' 周（' + days + ' 天）。</p>';
+    }
+
+    el.innerHTML = html;
+
+    var gw = $('#goalW');
+    if (gw) {
+      gw.onchange = function () {
+        var v = +gw.value;
+        state.profile.goalW = v > 0 ? clamp(v, 30, 250) : null;
+        save();
+        renderDeficit();
+      };
+      gw.onblur = function () { gw.value = state.profile.goalW || ''; };
+    }
+  }
+
+  /* ================= 每日搭配推荐（7 天轮换） =================
+     每套按 1800 kcal 左右设计，展示时按目标热量等比缩放；所有食材都来自食物库，可一键加入今日记录。 */
+  var DAY_PLANS = [
+    { d: '周一', meals: {
+      breakfast: [['oats', 50], ['milk_lowfat', 200], ['egg', 50], ['banana', 100]],
+      lunch: [['rice_white', 250], ['chicken_breast', 60], ['broccoli', 200], ['oliveoil', 5]],
+      snack: [['yogurt', 150], ['apple', 150]],
+      dinner: [['rice_brown', 200], ['grasscarp', 100], ['tomato', 150], ['lettuce', 100], ['oliveoil', 5]]
+    } },
+    { d: '周二', meals: {
+      breakfast: [['bread_ww', 70], ['egg', 50], ['soymilk', 250], ['banana', 120]],
+      lunch: [['rice_white', 250], ['tomatoegg', 150], ['broccoli', 200]],
+      snack: [['orange', 200], ['almond', 10]],
+      dinner: [['rice_brown', 150], ['chicken_breast', 80], ['spinach', 200], ['oliveoil', 5]]
+    } },
+    { d: '周三', meals: {
+      breakfast: [['mantou', 100], ['egg', 50], ['milk_whole', 200]],
+      lunch: [['rice_white', 350], ['beef_lean', 40], ['broccoli', 200], ['oliveoil', 5]],
+      snack: [['apple', 200], ['peanut', 10]],
+      dinner: [['congee_millet', 250], ['tofu_firm', 80], ['spinach', 300]]
+    } },
+    { d: '周四', meals: {
+      breakfast: [['baozi_pork', 100], ['soymilk', 250], ['egg', 50], ['apple', 150]],
+      lunch: [['rice_white', 200], ['yuxiang', 100], ['broccoli', 150], ['lettuce', 150], ['oliveoil', 5]],
+      snack: [['kiwi', 100], ['yogurt', 150]],
+      dinner: [['noodles_cooked', 250], ['tomato', 150], ['beef_lean', 80], ['oliveoil', 5]]
+    } },
+    { d: '周五', meals: {
+      breakfast: [['oats', 50], ['milk_lowfat', 250], ['blueberry', 100]],
+      lunch: [['rice_white', 200], ['beef_lean', 80], ['potato', 150], ['carrot', 100], ['oliveoil', 5]],
+      snack: [['bread_ww', 35], ['peanut', 10]],
+      dinner: [['sweetpotato', 250], ['chicken_breast', 100], ['lettuce', 150], ['oliveoil', 5]]
+    } },
+    { d: '周六', meals: {
+      breakfast: [['dumpling', 150], ['soymilk', 250]],
+      lunch: [['rice_white', 250], ['mapo', 150], ['spinach', 150]],
+      snack: [['banana', 120], ['walnut', 10], ['orange', 200]],
+      dinner: [['corn', 200], ['shrimp', 100], ['cucumber', 150], ['oliveoil', 5]]
+    } },
+    { d: '周日', meals: {
+      breakfast: [['congee_rice', 300], ['egg', 50], ['soymilk', 250], ['apple', 150]],
+      lunch: [['rice_white', 200], ['kungpao', 100], ['stirveg', 150], ['broccoli', 200]],
+      snack: [['yogurt', 150], ['strawberry', 150]],
+      // 加一份水果补纤维
+      dinner: [['noodles_cooked', 200], ['grasscarp', 80], ['tomato', 150], ['oliveoil', 5]]
+    } }
+  ];
+
+  function planBaseKcal(plan) {
+    var t = 0;
+    MEALS.forEach(function (m) {
+      (plan.meals[m[0]] || []).forEach(function (it) {
+        var f = FOOD_MAP[it[0]];
+        if (f) t += f.kcal * it[1] / 100;
+      });
+    });
+    return t;
+  }
+  function planFactor(plan) {
+    var base = planBaseKcal(plan);
+    var target = targetKcal();
+    if (!base || !target) return 1;
+    var f = clamp(target / base, 0.7, 1.6);
+    // 每项克数取 5g 整，二次修正让合计更贴近目标
+    var ach = 0;
+    MEALS.forEach(function (m) {
+      (plan.meals[m[0]] || []).forEach(function (it) {
+        var fd = FOOD_MAP[it[0]];
+        if (fd) ach += fd.kcal * planGrams(it[1], f) / 100;
+      });
+    });
+    if (ach > 0) f = clamp(f * target / ach, 0.7, 1.9);
+    return f;
+  }
+  function planGrams(g, factor) {
+    return Math.max(5, Math.round(g * factor / 5) * 5);
+  }
+  function renderPlan() {
+    var el = $('#planBody');
+    if (!el) return;
+    var idx = (state.planDay === null || state.planDay === undefined) ? ((new Date().getDay() + 6) % 7) : +state.planDay;
+    idx = clamp(idx, 0, DAY_PLANS.length - 1);
+    var plan = DAY_PLANS[idx];
+    var factor = planFactor(plan);
+    var target = targetKcal();
+
+    $('#planHint').textContent = '目标 ' + fmt(target) + ' kcal · 本套 ×' + fmt(factor, 2);
+    $('#planDaySeg').innerHTML = DAY_PLANS.map(function (p, i) {
+      return '<button type="button" data-d="' + i + '" aria-pressed="' + (i === idx) + '">' + p.d + '</button>';
+    }).join('');
+    $$('#planDaySeg button').forEach(function (b) {
+      b.onclick = function () { state.planDay = +b.dataset.d; save(); renderPlan(); };
+    });
+
+    var total = 0;
+    var html = MEALS.map(function (m) {
+      var items = plan.meals[m[0]] || [];
+      if (!items.length) return '';
+      var mealKcal = 0;
+      var chips = items.map(function (it) {
+        var f = FOOD_MAP[it[0]];
+        if (!f) return '';
+        var g = planGrams(it[1], factor);
+        var k = f.kcal * g / 100;
+        mealKcal += k;
+        return '<span class="pitem">' + esc(f.name) + ' <b>' + g + 'g</b> · ' + fmt(k) + ' kcal</span>';
+      }).join('');
+      total += mealKcal;
+      return '<div class="planmeal"><div class="planhead"><span>' + m[2] + ' ' + m[1] + '</span>' +
+        '<span class="pk">' + fmt(mealKcal) + ' kcal</span>' +
+        '<button type="button" class="iconbtn planadd" data-meal="' + m[0] + '">加入</button></div>' +
+        '<div class="pitems">' + chips + '</div></div>';
+    }).join('');
+
+    el.innerHTML = html +
+      '<div class="plantotal"><span>全天合计 <b style="font-size:16px">' + fmt(total) + '</b> kcal（目标 ' + fmt(target) + '）' +
+      ' · 蛋白 ' + fmt(planMacro(plan, factor, 'p')) + 'g · 脂肪 ' + fmt(planMacro(plan, factor, 'f')) + 'g · 碳水 ' + fmt(planMacro(plan, factor, 'c')) + 'g</span>' +
+      '<button type="button" class="iconbtn planadd" id="planAllAdd" style="height:36px;padding:0 14px;background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600">整份加入今日</button></div>';
+
+    $$('#planBody .planadd[data-meal]').forEach(function (b) {
+      b.onclick = function () { addPlanItems(idx, b.dataset.meal); };
+    });
+    $('#planAllAdd').onclick = function () { addPlanItems(idx, null); };
+  }
+  function planMacro(plan, factor, key) {
+    var t = 0;
+    MEALS.forEach(function (m) {
+      (plan.meals[m[0]] || []).forEach(function (it) {
+        var f = FOOD_MAP[it[0]];
+        if (f) t += f[key] * planGrams(it[1], factor) / 100;
+      });
+    });
+    return t;
+  }
+  function addPlanItems(idx, onlyMeal) {
+    var plan = DAY_PLANS[idx];
+    var factor = planFactor(plan);
+    var n = 0;
+    MEALS.forEach(function (m) {
+      if (onlyMeal && m[0] !== onlyMeal) return;
+      (plan.meals[m[0]] || []).forEach(function (it) {
+        var f = FOOD_MAP[it[0]];
+        if (!f) return;
+        var g = planGrams(it[1], factor);
+        state.logs.push({
+          uid: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          src: f.id, name: f.name, cat: f.cat, g: g, meal: m[0],
+          per: { kcal: f.kcal, p: f.p, f: f.f, c: f.c, fib: f.fib, alc: f.alc }
+        });
+        n++;
+      });
+    });
+    if (!n) return;
+    save(); renderLog(); updateSummary(); renderPlan();
+    toast('已加入 ' + n + ' 项：' + (onlyMeal ? mealLabel(onlyMeal) : plan.d + ' 整套搭配'));
   }
 
   /* ================= 关于页数据状态 ================= */
@@ -1592,59 +1885,173 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
     for (var i = 0; i < PLAN.length; i++) if (PLAN[i].id === id) return PLAN[i];
     return PLAN[0];
   }
-  function suggestDayId() {
-    var h = state.train.history;
-    if (!h.length) return 'd1';
-    var last = h[h.length - 1].day, idx = 0;
-    for (var i = 0; i < PLAN.length; i++) if (PLAN[i].id === last) idx = i;
-    return PLAN[(idx + 1) % PLAN.length].id;
+  function dayShort(id) {
+    if (id === 'd1') return '胸';
+    if (id === 'd2') return '背';
+    if (id === 'd3') return '肩腿';
+    return id;
   }
-  function trainChecks(dayId) {
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function weekdayName(dateStr) {
+    return ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][new Date(dateStr + 'T00:00:00').getDay()];
+  }
+  function suggestDayId() {
+    var t = state.train;
+    var keys = Object.keys(t.done || {}).filter(function (k) { return t.done[k]; }).sort();
+    if (keys.length) {
+      var last = t.calendar[keys[keys.length - 1]];
+      if (last) {
+        for (var i = 0; i < PLAN.length; i++) if (PLAN[i].id === last) return PLAN[(i + 1) % PLAN.length].id;
+      }
+    }
+    var h = t.history || [];
+    if (h.length) {
+      var lastDay = h[h.length - 1].day;
+      for (var j = 0; j < PLAN.length; j++) if (PLAN[j].id === lastDay) return PLAN[(j + 1) % PLAN.length].id;
+    }
+    return 'd1';
+  }
+  function trainChecks(dateStr) {
+    var dayId = state.train.calendar[dateStr];
+    if (!dayId) return [];
     var d = planDay(dayId);
-    var arr = state.train.checks[dayId];
+    var arr = state.train.checks[dateStr];
     if (!Array.isArray(arr) || arr.length !== d.exercises.length) {
       arr = d.exercises.map(function () { return false; });
-      state.train.checks[dayId] = arr;
+      state.train.checks[dateStr] = arr;
     }
     return arr;
   }
 
   function renderTrain() {
     var t = state.train;
-    var suggest = suggestDayId();
-    if (!t.viewDay || !t.checks) t.viewDay = suggest;
-    // 处理历史遗留的无效 viewDay
-    var valid = false;
-    for (var i = 0; i < PLAN.length; i++) if (PLAN[i].id === t.viewDay) valid = true;
-    if (!valid) t.viewDay = suggest;
+    if (!t.selDate) t.selDate = todayStr();
+    if (!t.viewMonth) t.viewMonth = todayStr().slice(0, 7);
+    if (!t.calendar) t.calendar = {};
+    if (!t.done) t.done = {};
+    if (!t.checks) t.checks = {};
 
-    $('#trainHint').textContent = '今天建议：' + planDay(suggest).name + ' · ' + planDay(suggest).title;
-    $('#daySeg').innerHTML = PLAN.map(function (d) {
-      return '<button type="button" data-day="' + d.id + '" aria-pressed="' + (t.viewDay === d.id) + '">' +
-        d.name + ' · ' + d.title + '</button>';
-    }).join('');
-    $$('#daySeg button').forEach(function (b) {
-      b.onclick = function () { state.train.viewDay = b.dataset.day; save(); renderTrain(); };
-    });
+    var todayPlan = t.calendar[todayStr()];
+    $('#trainHint').textContent = todayPlan
+      ? ('今天：' + planDay(todayPlan).name + ' · ' + planDay(todayPlan).title)
+      : ('今天未安排 · 建议 ' + planDay(suggestDayId()).name);
 
+    renderCalendar();
     renderTrainDay();
     renderTrainHistory();
-
     $('#trainTips').innerHTML = TRAIN_TIPS.map(function (x) {
       return '<div class="tip ' + x.type + '"><span class="ti">' + x.icon + '</span><span>' + x.text + '</span></div>';
     }).join('');
   }
 
+  function renderCalendar() {
+    var t = state.train;
+    var y = +t.viewMonth.slice(0, 4), m = +t.viewMonth.slice(5, 7) - 1;
+    var first = new Date(y, m, 1);
+    var start = (first.getDay() + 6) % 7;            // 周一开头
+    var days = new Date(y, m + 1, 0).getDate();
+    var today = todayStr();
+    var html = '';
+    for (var i = 0; i < start; i++) html += '<span class="cc empty"></span>';
+    for (var d = 1; d <= days; d++) {
+      var key = y + '-' + pad2(m + 1) + '-' + pad2(d);
+      var dayId = t.calendar[key];
+      var done = !!t.done[key];
+      var cls = 'cc' + (key === today ? ' today' : '') + (key === t.selDate ? ' sel' : '') + (done ? ' done' : '');
+      html += '<button type="button" class="' + cls + '" data-key="' + key + '" aria-label="' + key + '">' +
+        '<span class="cdn">' + d + '</span>' +
+        (dayId ? '<span class="cdt" data-d="' + dayId + '">' + dayShort(dayId) + '</span>' : '') +
+        (done ? '<span class="cdok">✓</span>' : '') +
+        '</button>';
+    }
+    $('#calGrid').innerHTML = html;
+    $('#calTitle').textContent = y + '年' + (m + 1) + '月';
+    $('#calPrev').onclick = function () { shiftMonth(-1); };
+    $('#calNext').onclick = function () { shiftMonth(1); };
+    $('#calTpl').onclick = applyWeekTemplate;
+    $$('#calGrid .cc[data-key]').forEach(function (b) {
+      b.onclick = function () { state.train.selDate = b.dataset.key; save(); renderTrain(); };
+    });
+    renderCalAct();
+  }
+
+  function shiftMonth(delta) {
+    var t = state.train;
+    var y = +t.viewMonth.slice(0, 4), m = +t.viewMonth.slice(5, 7) - 1 + delta;
+    var d = new Date(y, m, 1);
+    t.viewMonth = d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+    save(); renderTrain();
+  }
+
+  // 一键：本月每个周一 → Day1、周三 → Day2、周五 → Day3
+  function applyWeekTemplate() {
+    var t = state.train;
+    var y = +t.viewMonth.slice(0, 4), m = +t.viewMonth.slice(5, 7) - 1;
+    var days = new Date(y, m + 1, 0).getDate();
+    var map = { 1: 'd1', 3: 'd2', 5: 'd3' };
+    var n = 0;
+    for (var d = 1; d <= days; d++) {
+      var wd = new Date(y, m, d).getDay();
+      if (map[wd]) {
+        var key = y + '-' + pad2(m + 1) + '-' + pad2(d);
+        t.calendar[key] = map[wd];
+        n++;
+      }
+    }
+    save(); renderTrain();
+    toast('已给本月 ' + n + ' 天排好：周一 Day1 · 周三 Day2 · 周五 Day3');
+  }
+
+  function renderCalAct() {
+    var t = state.train, key = t.selDate;
+    var dayId = t.calendar[key];
+    $('#calAct').innerHTML =
+      '<div class="calinfo">已选 <b>' + key.slice(5).replace('-', '/') + ' ' + weekdayName(key) + '</b>' +
+        (dayId ? ' · ' + planDay(dayId).title : ' · 还没有安排') + '</div>' +
+      '<div class="calsel">' +
+        PLAN.map(function (d) {
+          return '<button type="button" data-set="' + d.id + '" aria-pressed="' + (dayId === d.id) + '">' + d.name + ' · ' + d.title + '</button>';
+        }).join('') +
+        '<button type="button" data-set="" aria-pressed="' + (!dayId) + '">休息</button>' +
+      '</div>';
+    $$('#calAct [data-set]').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.dataset.set;
+        if (id) {
+          t.calendar[key] = id;
+          delete t.checks[key];
+          delete t.done[key];
+        } else {
+          delete t.calendar[key];
+          delete t.checks[key];
+          delete t.done[key];
+        }
+        save(); renderTrain();
+      };
+    });
+  }
+
   function renderTrainDay() {
-    var d = planDay(state.train.viewDay);
-    var checks = trainChecks(d.id);
+    var t = state.train, key = t.selDate;
+    var dayId = t.calendar[key];
+    var title = key.slice(5).replace('-', '/') + ' ' + weekdayName(key);
+    if (!dayId) {
+      $('#dayTitle').textContent = title + ' · 休息日';
+      $('#trainDay').innerHTML = '<div class="empty">这天没有安排训练。<br>点上面日历下的 Day 1 / Day 2 / Day 3 给它排一套，或保持「休息」。</div>';
+      return;
+    }
+    var d = planDay(dayId);
+    $('#dayTitle').textContent = title + ' · ' + d.name + ' ' + d.title;
+    var checks = trainChecks(key);
     var doneCount = checks.filter(Boolean).length;
+    var isDone = !!t.done[key];
     var weight = +state.profile.w || 68;
     var lo = Math.round(3.5 * weight * 0.75), hi = Math.round(5.0 * weight * 0.75);
     $('#trainDay').innerHTML =
       '<div class="trainmeta"><span>⏱ 约 ' + d.minutes + ' 分钟</span>' +
-        '<span>🔥 约 ' + lo + '–' + hi + ' kcal（按 ' + weight + ' kg 估，力量训练 MET 3.5–5.0）</span>' +
-        '<span>已勾 ' + doneCount + '/' + d.exercises.length + '</span></div>' +
+        '<span>🔥 约 ' + lo + '–' + hi + ' kcal（按 ' + weight + ' kg 估，MET 3.5–5.0）</span>' +
+        '<span>已勾 ' + doneCount + '/' + d.exercises.length + '</span>' +
+        (isDone ? '<span class="pill ok">已完成</span>' : '') + '</div>' +
       d.exercises.map(function (ex, i) {
         return '<div class="exrow" data-i="' + i + '" role="checkbox" tabindex="0" aria-checked="' + (!!checks[i]) + '">' +
           '<span class="exbox">' + (checks[i] ? '✓' : '') + '</span>' +
@@ -1652,7 +2059,8 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
           '<span class="exmeta"><b>' + esc(ex.s) + '</b><span>组间 ' + esc(ex.rest) + '</span></span>' +
           '<span class="extip">' + esc(ex.tip) + '</span></span></div>';
       }).join('') +
-      '<button class="donebtn" id="doneBtn">完成本次训练并记录（已勾 ' + doneCount + '/' + d.exercises.length + '）</button>';
+      '<button class="donebtn' + (isDone ? ' ghost' : '') + '" id="doneBtn">' +
+        (isDone ? '已完成 ✓（点此撤销）' : '完成本次训练并记录（已勾 ' + doneCount + '/' + d.exercises.length + '）') + '</button>';
 
     $$('#trainDay .exrow').forEach(function (row) {
       function toggle() {
@@ -1660,38 +2068,53 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
         checks[i] = !checks[i];
         save();
         renderTrainDay();
-        // 重渲染后原节点已失效，滚动位置保持不变
       }
       row.onclick = toggle;
       row.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } };
     });
 
     $('#doneBtn').onclick = function () {
+      if (isDone) {
+        delete t.done[key];
+        save(); renderTrain();
+        toast('已撤销这天的完成标记');
+        return;
+      }
       var n = checks.filter(Boolean).length;
       if (n === 0) { toast('先勾几个完成的动作吧'); return; }
-      state.train.history.push({ date: todayStr(), day: d.id, ts: Date.now(), done: n, total: d.exercises.length });
-      if (state.train.history.length > 60) state.train.history = state.train.history.slice(-60);
-      state.train.checks[d.id] = d.exercises.map(function () { return false; });
-      state.train.viewDay = null;
-      save();
-      renderTrain();
-      toast(d.name + ' · ' + d.title + ' 已记录（' + n + '/' + d.exercises.length + '），下次练 ' + planDay(suggestDayId()).name);
+      t.done[key] = true;
+      t.history.push({ date: key, day: d.id, ts: Date.now(), done: n, total: d.exercises.length });
+      if (t.history.length > 60) t.history = t.history.slice(-60);
+      save(); renderTrain();
+      toast(d.name + ' · ' + d.title + ' 已完成（' + n + '/' + d.exercises.length + '）');
     };
   }
 
   function renderTrainHistory() {
-    var h = state.train.history.slice().reverse();
-    var week = 0, now = Date.now();
-    state.train.history.forEach(function (x) { if (now - (x.ts || 0) < 7 * 864e5) week++; });
+    var t = state.train;
+    var now = new Date();
+    var week = 0;
+    Object.keys(t.done).forEach(function (k) {
+      if (!t.done[k]) return;
+      var d = new Date(k + 'T00:00:00');
+      if (now - d >= 0 && now - d < 7 * 864e5) week++;
+    });
     $('#weekCount').textContent = '近 7 天 ' + week + ' 次';
-    if (!h.length) {
-      $('#trainHistory').innerHTML = '<div class="empty">还没有训练记录。<br>勾完当天的动作，点「完成本次训练」就会记在这里。</div>';
+
+    var list = [];
+    Object.keys(t.done).forEach(function (k) { if (t.done[k] && t.calendar[k]) list.push({ date: k, day: t.calendar[k] }); });
+    if (!list.length && t.history.length) {
+      list = t.history.slice(-20).map(function (x) { return { date: x.date, day: x.day }; });
+    }
+    list.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    if (!list.length) {
+      $('#trainHistory').innerHTML = '<div class="empty">还没有训练记录。<br>在日历里给某天排一套，勾完动作点「完成本次训练」就会记在这里。</div>';
       return;
     }
-    $('#trainHistory').innerHTML = h.slice(0, 8).map(function (x) {
+    $('#trainHistory').innerHTML = list.slice(0, 8).map(function (x) {
       var d = planDay(x.day);
       return '<div class="histrow"><span><b>' + d.name + '</b> · ' + esc(d.title) + '</span>' +
-        '<span class="hd">' + esc(x.date) + (x.total ? ' · ' + x.done + '/' + x.total + ' 动作' : '') + '</span></div>';
+        '<span class="hd">' + esc(x.date) + '</span></div>';
     }).join('');
   }
 
