@@ -1,8 +1,8 @@
-/* 热量镜 CalorieLens · Service Worker
+/* 热量镜 CalorieLens · Service Worker（构建时由 build-pwa.mjs 注入缓存名）
    整站就一个 HTML（数据、图标、样式全内联），缓存策略很简单：
-   安装时逐个预缓存外壳（用 allSettled，个别文件失败也不影响整体），
+   安装时逐个预缓存外壳（allSettled，个别文件失败不影响整体），
    之后 cache-first + 后台更新，断网也能打开。 */
-const CACHE = 'calorielens-v1.0.1';
+const CACHE = 'calorielens-564b994b7e';
 const ASSETS = [
   './',
   './index.html',
@@ -17,7 +17,6 @@ const ASSETS = [
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    // 不用 addAll：任一文件失败会导致整个安装失败
     await Promise.allSettled(ASSETS.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
     await self.skipWaiting();
   })());
