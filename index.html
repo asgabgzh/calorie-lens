@@ -298,6 +298,13 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .cc.done{background:rgba(22,163,74,.08)}
 .cc .cdok{position:absolute;top:2px;right:4px;font-size:10px;font-weight:700;color:var(--ok)}
 .callegend{font-size:11.5px;color:var(--ink3);margin-top:8px}
+/* ---- 每日一句 ---- */
+.quote{display:flex;align-items:flex-start;gap:10px;background:linear-gradient(135deg,rgba(22,163,74,.10),rgba(14,165,233,.08));border-color:rgba(22,163,74,.28);margin-bottom:14px}
+.qmark{font-size:34px;line-height:.8;color:var(--brand);font-family:Georgia,"Times New Roman",serif;font-weight:700;margin-top:-2px}
+.qbody{flex:1;min-width:0}
+.qtext{font-size:14.5px;line-height:1.6;font-weight:600}
+.qfrom{font-size:12px;color:var(--ink2);margin-top:4px}
+.qbtn{width:auto;padding:0 10px;height:30px;font-size:12px;flex:none}
 .calact{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
 .calinfo{font-size:12.5px;color:var(--ink2);margin-bottom:8px}
 .calsel{display:flex;flex-wrap:wrap;gap:6px}
@@ -480,6 +487,11 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 
   <!-- ============ 训练 ============ -->
   <section class="pane" id="pane-train" role="tabpanel">
+    <div class="card quote" id="quoteCard">
+      <span class="qmark" aria-hidden="true">“</span>
+      <div class="qbody"><div class="qtext" id="quoteText"></div><div class="qfrom" id="quoteFrom"></div></div>
+      <button type="button" class="iconbtn qbtn" id="quoteRefresh" title="换一句">换一句</button>
+    </div>
     <div class="grid2">
       <div>
         <div class="card">
@@ -1018,6 +1030,7 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
       custom: [],
       freq: {},
       planDay: null,
+      quote: { date: null, shift: 0 },
       train: { history: [], checks: {}, calendar: {}, done: {}, selDate: null, viewMonth: null }
     };
   }
@@ -1037,6 +1050,7 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
       m.custom = Array.isArray(s.custom) ? s.custom : [];
       m.freq = (s.freq && typeof s.freq === 'object') ? s.freq : {};
       m.planDay = (typeof s.planDay === 'number') ? s.planDay : null;
+      if (s.quote && typeof s.quote === 'object') m.quote = { date: s.quote.date || null, shift: +s.quote.shift || 0 };
       if (s.train && typeof s.train === 'object') {
         m.train = {
           history: Array.isArray(s.train.history) ? s.train.history : [],
@@ -1896,6 +1910,66 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
     { type: 'good', icon: '🍚', text: '练后 30–60 分钟补 20–30 g 蛋白质 + 一份碳水，顺手记到「记录」页，正好和热量一起算。' }
   ];
 
+  /* ---------- 每日一句（按日期自动轮换，也可点「换一句」） ---------- */
+  var QUOTES = [
+    { t: '天行健，君子以自强不息。', s: '《周易》' },
+    { t: '不积跬步，无以至千里；不积小流，无以成江海。', s: '《荀子·劝学》' },
+    { t: '锲而舍之，朽木不折；锲而不舍，金石可镂。', s: '《荀子·劝学》' },
+    { t: '千里之行，始于足下。', s: '老子《道德经》' },
+    { t: '有志者事竟成。', s: '《后汉书》' },
+    { t: '流水不腐，户枢不蠹。', s: '《吕氏春秋》' },
+    { t: '千磨万击还坚劲，任尔东西南北风。', s: '郑燮《竹石》' },
+    { t: '有志者，事竟成，破釜沉舟，百二秦关终属楚；苦心人，天不负，卧薪尝胆，三千越甲可吞吴。', s: '蒲松龄' },
+    { t: '文明其精神，野蛮其体魄。', s: '毛泽东《体育之研究》' },
+    { t: '完全人格，首在体育。', s: '蔡元培' },
+    { t: '纸上得来终觉浅，绝知此事要躬行。', s: '陆游' },
+    { t: '世之奇伟、瑰怪、非常之观，常在于险远。', s: '王安石《游褒禅山记》' },
+    { t: '力量不是来自胜利，而是来自你克服的挣扎。', s: '阿诺德·施瓦辛格' },
+    { t: '最后那三四次，才是让肌肉生长的关键。', s: '阿诺德·施瓦辛格' },
+    { t: '问题不是有没有时间，而是肯不肯挤出时间。', s: '阿诺德·施瓦辛格' },
+    { t: '我讨厌训练的每一分钟，但我告诉自己：别放弃。现在受苦，余生才能作为冠军而活。', s: '穆罕默德·阿里' },
+    { t: '冠军不是在健身房里炼成的，而是来自内心深处的渴望、梦想和信念。', s: '穆罕默德·阿里' },
+    { t: '无论你认为自己能行，还是不能行——你都是对的。', s: '亨利·福特' },
+    { t: '成功是日复一日、重复的小努力之和。', s: '罗伯特·科利尔' },
+    { t: '我们重复做的事造就了我们。卓越不是一种行为，而是一种习惯。', s: '威尔·杜兰特（概括亚里士多德）' },
+    { t: '除非你自己行动，否则一切都不会发生。', s: '玛雅·安吉洛' },
+    { t: '精力与坚持能征服一切。', s: '本杰明·富兰克林' },
+    { t: '稳扎稳打，终能取胜。', s: '《伊索寓言》' },
+    { t: '世上只有一种成功，就是按自己的方式过一生。', s: '佚名格言' },
+    { t: '成功者与别人的差别不在力量，也不在知识，而在于意志。', s: '文斯·隆巴迪' },
+    { t: '照顾好你的身体，那是你唯一要住一辈子的地方。', s: '吉姆·罗恩' },
+    { t: '我们都要承受两种痛之一：自律的痛，或者后悔的痛。', s: '吉姆·罗恩' },
+    { t: '我不怕练过一万种腿法的人，我怕把一种腿法练了一万次的人。', s: '李小龙' },
+    { t: '不要祈求安逸的生活，要祈求能承受艰难的力量。', s: '李小龙' },
+    { t: '跌倒七次，第八次站起来。', s: '日本谚语' },
+    { t: '今日的酸痛，是明日的底气。', s: '佚名' },
+    { t: '汗水就是脂肪在哭。', s: '佚名' },
+    { t: '一小时训练只占你一天的 4%。别找借口。', s: '佚名' },
+    { t: '唯一糟糕的训练，是没去的那一次。', s: '佚名' },
+    { t: '别光许愿，去练。', s: '佚名' },
+    { t: '它从不会变轻松，你只会变强。', s: '佚名' },
+    { t: '身体几乎能承受任何事，关键是说服你的脑子。', s: '佚名' },
+    { t: '持续胜过强度。', s: '佚名' },
+    { t: '追求进步，不求完美。', s: '佚名' },
+    { t: '运动是一切生命的源泉。', s: '达·芬奇' },
+    { t: '没有比运动更接近「活得久、活得好」的处方。', s: '佚名' }
+  ];
+
+  function renderQuote() {
+    var today = todayStr();
+    if (!state.quote || state.quote.date !== today) { state.quote = { date: today, shift: 0 }; save(); }
+    var base = new Date(today + 'T00:00:00');
+    var doy = Math.floor((base - new Date(base.getFullYear(), 0, 0)) / 864e5);
+    var n = QUOTES.length;
+    var idx = (((doy - 1 + state.quote.shift) % n) + n) % n;
+    var q = QUOTES[idx];
+    $('#quoteText').textContent = '“' + q.t + '”';
+    $('#quoteFrom').textContent = '—— ' + q.s;
+    $('#quoteRefresh').onclick = function () {
+      state.quote.shift = (state.quote.shift + 1) % n;
+      save(); renderQuote();
+    };
+  }
   function planDay(id) {
     for (var i = 0; i < PLAN.length; i++) if (PLAN[i].id === id) return PLAN[i];
     return PLAN[0];
@@ -1952,6 +2026,7 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
       ? ('今天：' + planDay(todayPlan).name + ' · ' + planDay(todayPlan).title)
       : ('今天未安排 · 建议 ' + planDay(suggestDayId()).name);
 
+    renderQuote();
     renderCalendar();
     renderTrainDay();
     renderTrainHistory();
