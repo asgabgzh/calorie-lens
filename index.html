@@ -297,6 +297,7 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .cc .cdt[data-d="d3"]{background:#d97706}
 .cc.done{background:rgba(22,163,74,.08)}
 .cc .cdok{position:absolute;top:2px;right:4px;font-size:10px;font-weight:700;color:var(--ok)}
+.callegend{font-size:11.5px;color:var(--ink3);margin-top:8px}
 .calact{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
 .calinfo{font-size:12.5px;color:var(--ink2);margin-bottom:8px}
 .calsel{display:flex;flex-wrap:wrap;gap:6px}
@@ -464,7 +465,7 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
         <div class="card">
           <h2>按 WHO/FAO 参考区间换算的营养目标</h2>
           <div id="goalMacros"></div>
-          <p class="note">供能比区间参照 WHO/FAO《膳食、营养与慢性病预防》（TRS 916）：蛋白质 10–15%、脂肪 15–30%、可利用碳水 55–75%；膳食纤维 25–40 g/日；蔬果 ≥400 g/日。</p>
+          <p class="note">供能比区间参照 WHO/FAO《膳食、营养与慢性病预防》（TRS 916）：蛋白质 10–15%（运动人群可达 20%）、脂肪 15–30%、可利用碳水 55–75%；膳食纤维 25–40 g/日；蔬果 ≥400 g/日。</p>
         </div>
       </div>
     </div>
@@ -487,10 +488,11 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
             <button type="button" class="iconbtn" id="calPrev" aria-label="上个月">‹</button>
             <b id="calTitle"></b>
             <button type="button" class="iconbtn" id="calNext" aria-label="下个月">›</button>
-            <button type="button" class="iconbtn" id="calTpl" style="width:auto;padding:0 10px;height:30px;font-size:12px;margin-left:auto">按一/三/五排满本月</button>
+            <button type="button" class="iconbtn" id="calTpl" style="width:auto;padding:0 10px;height:30px;font-size:12px;margin-left:auto">按一/三/五补排空白</button>
           </div>
           <div class="calhd"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
           <div class="calgrid" id="calGrid"></div>
+          <div class="callegend">点日期排训练 · 彩色标签＝当天练哪套 · ✓＝已完成</div>
           <div class="calact" id="calAct"></div>
         </div>
         <div class="card">
@@ -1216,6 +1218,7 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
         : (catFilter ? catFilter + ' · ' + list.length + ' 条' : (list.length ? '最近常用' : '精选'));
     }
     if (!list.length) {
+      box.classList.remove('scrolls');
       box.innerHTML = '<div class="empty">' + emptyArt() + '没找到匹配的食物。<br>试试更短的关键词，或展开下方「自定义一条食物」。</div>';
       return;
     }
@@ -1444,6 +1447,8 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
     var t = totals(), ep = energyParts(t), tgt = targetKcal(), p = state.profile;
     var eP = ep.p.share, eF = ep.f.share, eC = ep.c.share, eA = ep.a.share;
     var empty = state.logs.length === 0;
+    var tdee = calcBMR(state.profile) * (+state.profile.pal || 1.4);
+    var deficit = tdee - t.kcal;
 
     var mealRows = MEALS.map(function (m) {
       var items = state.logs.filter(function (l) { return l.meal === m[0]; });
@@ -1455,6 +1460,11 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
     var chipsHTML =
       '<div class="kv"><span class="k">热量 <em class="muted" style="font-style:normal">kcal</em></span><span class="v">' +
         fmt(t.kcal) + ' / ' + fmt(tgt) + ' ' + pill(fmt(t.kcal / tgt * 100) + '%', t.kcal > tgt * 1.05 ? 'over' : 'ok') + '</span></div>' +
+      '<div class="kv"><span class="k">今日热量缺口 <em class="muted" style="font-style:normal">TDEE − 摄入</em></span><span class="v">' +
+        (deficit >= 0 ? '−' : '+') + fmt(Math.abs(deficit)) + ' kcal ' +
+        (deficit < 0 ? pill('热量盈余', 'warn')
+          : (deficit < 300 ? pill('缺口偏小', 'info')
+            : (t.kcal < tgt * 0.7 ? pill('记录未完整', 'info') : pill('有效缺口', 'ok')))) + '</span></div>' +
       '<div class="kv"><span class="k">蛋白质供能比</span><span class="v">' + fmt(eP) + '% ' + pill.apply(null, statusOf(eP, P_REF[0], P_REF[1])) + '</span></div>' +
       '<div class="kv"><span class="k">脂肪供能比</span><span class="v">' + fmt(eF) + '% ' + pill.apply(null, statusOf(eF, F_REF[0], F_REF[1])) + '</span></div>' +
       '<div class="kv"><span class="k">碳水供能比</span><span class="v">' + fmt(eC) + '% ' + pill.apply(null, statusOf(eC, C_REF[0], C_REF[1])) + '</span></div>' +
@@ -1620,7 +1630,11 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
         '<div class="kv"><span class="k">折算体重变化</span><span class="v">' +
           (weekKg >= 0 ? '≈ 每周 −' : '≈ 每周 +') + fmt(Math.abs(weekKg), 2) + ' kg</span></div>';
       if (def > 1000) {
-        html += '<p class="note" style="color:var(--over)">缺口超过 1000 kcal，偏大。建议控制在 300–500 kcal/天，至少吃到 BMR（' + fmt(bmr) + ' kcal）。</p>';
+        if (hasLog && intake < targetKcal() * 0.7) {
+          html += '<p class="note">今天还没记完吧？已记 ' + fmt(intake) + ' kcal（目标的 ' + fmt(intake / targetKcal() * 100) + '%），缺口会随记录补全而回落，晚些再看更准。</p>';
+        } else {
+          html += '<p class="note" style="color:var(--over)">缺口超过 1000 kcal，偏大。建议控制在 300–500 kcal/天，至少吃到 BMR（' + fmt(bmr) + ' kcal）。</p>';
+        }
       } else if (def < 0) {
         html += '<p class="note" style="color:var(--warn)">今天摄入高于消耗，是热量盈余。想减脂的话，先减掉含糖饮料和零食最省事。</p>';
       } else if (def < 200) {
@@ -1799,6 +1813,7 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
         var f = FOOD_MAP[it[0]];
         if (!f) return;
         var g = planGrams(it[1], factor);
+        state.freq[f.id] = (state.freq[f.id] || 0) + 1;
         state.logs.push({
           uid: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
           src: f.id, name: f.name, cat: f.cat, g: g, meal: m[0],
@@ -1927,6 +1942,7 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
     var t = state.train;
     if (!t.selDate) t.selDate = todayStr();
     if (!t.viewMonth) t.viewMonth = todayStr().slice(0, 7);
+    if (t.selDate && t.selDate.slice(0, 7) !== t.viewMonth) t.viewMonth = t.selDate.slice(0, 7);
     if (!t.calendar) t.calendar = {};
     if (!t.done) t.done = {};
     if (!t.checks) t.checks = {};
@@ -1980,26 +1996,27 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
     var y = +t.viewMonth.slice(0, 4), m = +t.viewMonth.slice(5, 7) - 1 + delta;
     var d = new Date(y, m, 1);
     t.viewMonth = d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+    t.selDate = t.viewMonth + '-01';   // 选中日期跟着切到新月份
     save(); renderTrain();
   }
 
-  // 一键：本月每个周一 → Day1、周三 → Day2、周五 → Day3
+  // 一键：把本月空白的周一/三/五补成 Day1/Day2/Day3（已有安排的不覆盖）
   function applyWeekTemplate() {
     var t = state.train;
     var y = +t.viewMonth.slice(0, 4), m = +t.viewMonth.slice(5, 7) - 1;
     var days = new Date(y, m + 1, 0).getDate();
     var map = { 1: 'd1', 3: 'd2', 5: 'd3' };
-    var n = 0;
+    var n = 0, skip = 0;
     for (var d = 1; d <= days; d++) {
       var wd = new Date(y, m, d).getDay();
-      if (map[wd]) {
-        var key = y + '-' + pad2(m + 1) + '-' + pad2(d);
-        t.calendar[key] = map[wd];
-        n++;
-      }
+      if (!map[wd]) continue;
+      var key = y + '-' + pad2(m + 1) + '-' + pad2(d);
+      if (t.calendar[key]) { skip++; continue; }
+      t.calendar[key] = map[wd];
+      n++;
     }
     save(); renderTrain();
-    toast('已给本月 ' + n + ' 天排好：周一 Day1 · 周三 Day2 · 周五 Day3');
+    toast(n ? '已排好 ' + n + ' 天' + (skip ? '，跳过已有安排的 ' + skip + ' 天' : '') : '这个月的周一/三/五都已经排过了');
   }
 
   function renderCalAct() {
