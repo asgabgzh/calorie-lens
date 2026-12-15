@@ -275,7 +275,14 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .exn{font-size:14px;font-weight:600}
 .exmeta{font-size:12px;color:var(--ink2);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap}
 .exmeta b{color:var(--ink);font-weight:600}
-.extip{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.55}
+.cuehint{font-size:11.5px;color:var(--ink3);margin:-2px 0 4px}
+.cuelist{display:flex;flex-direction:column;gap:2px;margin-top:5px}
+.cue{display:flex;align-items:flex-start;gap:7px;text-align:left;font-size:12.5px;line-height:1.55;color:var(--ink2);padding:3px 6px;margin-left:-6px;border-radius:7px}
+.cue:hover{background:var(--soft)}
+.cuedot{flex:none;width:5px;height:5px;border-radius:50%;background:var(--ink3);margin-top:7px}
+.cue[aria-pressed="true"]{color:var(--ink3);text-decoration:line-through;text-decoration-thickness:1px}
+.cue[aria-pressed="true"] .cuedot{background:var(--brand)}
+.extip{display:none}
 .donebtn{width:100%;margin-top:12px;padding:11px;border-radius:11px;background:var(--brand);color:#fff;font-weight:600;font-size:14px;box-shadow:0 6px 16px -8px rgba(22,163,74,.9)}
 .donebtn:hover{background:#15803d}
 .donebtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
@@ -517,7 +524,8 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
       </div>
       <div>
         <div class="card"><h2>训练记录 <span class="r" id="weekCount"></span></h2><div id="trainHistory"></div></div>
-        <div class="card"><h2>怎么练（新手版）</h2><div class="tips" id="trainTips"></div></div>
+        <div class="card"><h2>怎么练（新手版）</h2><div class="tips" id="trainTips"></div>
+          <p class="note">动作要领按 ACSM 抗阻训练立场声明 (2009)、WHO 2020 身体活动指南与 NSCA / ExRx 的动作技术标准整理。个体差异大，受伤或不确定时请让教练当面纠正。</p></div>
       </div>
     </div>
   </section>
@@ -547,6 +555,10 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
           <div class="src"><div class="sn">F</div><div class="sb"><b>FAO/WHO INFOODS 食物成分数据体系</b><br><a href="https://www.fao.org/food-composition/infoods/en" target="_blank" rel="noopener">fao.org/food-composition/infoods</a> · <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener">USDA FoodData Central</a><br><em>《中国食物成分表》第 6 版（中国疾控中心营养与健康所）</em></div></div>
           <div class="src"><div class="sn">H</div><div class="sb"><b>Mifflin &amp; St Jeor · 静息能量消耗预测公式 (1990)</b><br><a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov/2305711</a><br><em>成人 BMR：男 10×体重 + 6.25×身高 − 5×年龄 + 5；女 … − 161（未成年人仍用 Schofield）</em></div></div>
           <div class="src"><div class="sn">I</div><div class="sb"><b>1 kg 体脂 ≈ 7700 kcal</b><br><em>Wishnofsky (1958) 经验换算，用于把每日缺口折算成每周体重变化；个体差异大，只作估算</em></div></div>
+          <div class="src"><div class="sn">J</div><div class="sb"><b>ACSM · 抗阻训练进阶模型立场声明 (2009)</b><br><a href="https://pubmed.ncbi.nlm.nih.gov/19204579/" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov/19204579</a><br><em>新手 8–12 RM；每周 2–3 次；先大肌群/多关节后小肌群；组间休息 1–2 分钟（增肌）/ 3–5 分钟（力量）；能多做 1–2 次时加 2–10% 负荷</em></div></div>
+          <div class="src"><div class="sn">K</div><div class="sb"><b>WHO · 身体活动与久坐行为指南 (2020)</b><br><a href="https://www.who.int/publications/i/item/9789240015128" target="_blank" rel="noopener">who.int/publications/i/item/9789240015128</a><br><em>成人每周 150–300 分钟中等强度或 75–150 分钟高强度有氧活动，并定期进行肌力训练</em></div></div>
+          <div class="src"><div class="sn">L</div><div class="sb"><b>NSCA · 动作技术资料（Romanian Deadlift 等）</b><br><a href="https://dxpprod.nsca.com/education/articles/kinetic-select/knee-to-toe-squat/" target="_blank" rel="noopener">nsca.com · Kinetic Select</a><br><em>硬拉/深蹲等动作的髋铰链、膝盖对准脚尖等技术要点</em></div></div>
+          <div class="src"><div class="sn">M</div><div class="sb"><b>ExRx.net · 动作技术标准库</b><br><a href="https://exrx.net/" target="_blank" rel="noopener">exrx.net</a><br><em>各动作的标准执行要点与常见错误参考</em></div></div>
         </div>
         <div class="card">
           <h2>图标与许可</h2>
@@ -1871,45 +1883,127 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
     {
       id: 'd1', name: 'Day 1', title: '胸 + 三头', minutes: '45–55',
       exercises: [
-        { n: '平板杠铃卧推', s: '4 × 8–12', rest: '90–120s', tip: '肩胛后收下沉，杠落到胸口中线，肘约 45°' },
-        { n: '上斜哑铃卧推', s: '3 × 10–12', rest: '75–90s', tip: '凳面 30°，下放到胸部两侧，推起不砸铃' },
-        { n: '器械夹胸 / 哑铃飞鸟', s: '3 × 12–15', rest: '60s', tip: '肘微屈固定，像抱一棵大树，不要耸肩' },
-        { n: '绳索下压', s: '3 × 12–15', rest: '60–75s', tip: '大臂夹紧身体不动，只动前臂' },
-        { n: '过顶臂屈伸', s: '3 × 10–12', rest: '60–75s', tip: '沉肘，肘尖朝前，别外扩' },
-        { n: '窄距俯卧撑', s: '3 × 10–15', rest: '60s', tip: '双手与肩同宽，身体成一条直线（做不了就跪姿）' }
+        { n: '平板杠铃卧推', s: '4 × 8–12', rest: '90–120s', cues: [
+          '肩胛骨后收下沉，屁股和上背贴紧凳面',
+          '杠铃下落到胸口中线，肘约 45° 不要外展成 90°',
+          '双脚踩实地面，核心收紧，推起时呼气'
+        ] },
+        { n: '上斜哑铃卧推', s: '3 × 10–12', rest: '75–90s', cues: [
+          '凳面调到 30° 左右，太高会变成练肩',
+          '下放到胸部上方两侧，肘不低于 75°',
+          '推起时肘不要完全锁死，顶峰稍作停顿'
+        ] },
+        { n: '器械夹胸 / 哑铃飞鸟', s: '3 × 12–15', rest: '60s', cues: [
+          '肘微屈并固定，全程角度不变',
+          '想象抱住一棵大树，用胸肌发力向中间夹',
+          '下放到底不耸肩，回来时不要借力'
+        ] },
+        { n: '绳索下压', s: '3 × 12–15', rest: '60–75s', cues: [
+          '大臂夹紧身体不动，只动前臂',
+          '下压到底时手肘伸直、挤压三头肌',
+          '还原时慢放 2 秒，不要晃身体'
+        ] },
+        { n: '过顶臂屈伸', s: '3 × 10–12', rest: '60–75s', cues: [
+          '沉肘，肘尖朝前，不要向两边外扩',
+          '下放到大臂后侧有拉伸感',
+          '核心收紧，避免腰部反弓代偿'
+        ] },
+        { n: '窄距俯卧撑', s: '3 × 10–15', rest: '60s', cues: [
+          '双手略窄于肩，与胸同高',
+          '身体成一条直线，臀不翘、腰不塌',
+          '下放到胸口接近地面，推起时肘不完全锁死（做不了就跪姿）'
+        ] }
       ]
     },
     {
       id: 'd2', name: 'Day 2', title: '背 + 二头', minutes: '45–55',
       exercises: [
-        { n: '高位下拉', s: '4 × 10–12', rest: '90–120s', tip: '先沉肩再下拉到锁骨，肘朝下，别往后甩' },
-        { n: '坐姿划船', s: '4 × 10–12', rest: '90s', tip: '挺胸，拉到腹部，肩胛后收' },
-        { n: '单臂哑铃划船', s: '3 × 10–12 / 侧', rest: '75s', tip: '躯干稳住，沿身体拉向髋部' },
-        { n: '直臂下压', s: '3 × 12–15', rest: '60s', tip: '肘微屈后固定，用背阔肌带动' },
-        { n: '杠铃 / 哑铃弯举', s: '3 × 10–12', rest: '75s', tip: '大臂不前移，下放控制 2 秒' },
-        { n: '锤式弯举', s: '3 × 12–15', rest: '60s', tip: '掌心相对，不要借力晃身体' }
+        { n: '高位下拉', s: '4 × 10–12', rest: '90–120s', cues: [
+          '先沉肩再下拉，别用斜方肌硬拉',
+          '拉到锁骨上方，肘朝下向后收',
+          '还原时控制速度，让背阔肌充分拉伸'
+        ] },
+        { n: '坐姿划船', s: '4 × 10–12', rest: '90s', cues: [
+          '挺胸，腰背保持中立',
+          '拉到腹部，肘贴身体，肩胛后收',
+          '回放时慢慢送出去，不要被重量拽着走'
+        ] },
+        { n: '单臂哑铃划船', s: '3 × 10–12 / 侧', rest: '75s', cues: [
+          '一手一膝撑凳，背保持水平',
+          '沿身体拉向髋部，不要向上提',
+          '下放到底，背阔肌拉伸后再拉'
+        ] },
+        { n: '直臂下压', s: '3 × 12–15', rest: '60s', cues: [
+          '肘微屈固定，肩胛下沉',
+          '用背阔肌带动下压到大腿前侧',
+          '还原时控制，不要耸肩'
+        ] },
+        { n: '杠铃 / 哑铃弯举', s: '3 × 10–12', rest: '75s', cues: [
+          '大臂贴紧身体，不前移',
+          '下放 2 秒，顶端挤压二头肌',
+          '不要借腰甩动'
+        ] },
+        { n: '锤式弯举', s: '3 × 12–15', rest: '60s', cues: [
+          '掌心相对，握哑铃像握锤子',
+          '上举时肘不动，身体稳定',
+          '左右一起或交替，不要借力'
+        ] }
       ]
     },
     {
       id: 'd3', name: 'Day 3', title: '肩 + 腿', minutes: '55–65',
       exercises: [
-        { n: '坐姿哑铃推举', s: '4 × 8–12', rest: '90–120s', tip: '核心收紧，下放到耳朵高度，肘略前' },
-        { n: '哑铃侧平举', s: '4 × 12–15', rest: '60–75s', tip: '小重量，抬到与肩同高，不耸肩' },
-        { n: '俯身飞鸟 / 面拉', s: '3 × 12–15', rest: '60s', tip: '上身前倾，后束发力，别用斜方肌' },
-        { n: '杠铃 / 高脚杯深蹲', s: '4 × 8–12', rest: '120s', tip: '挺胸收腹，膝髋同时屈，膝盖对准脚尖' },
-        { n: '罗马尼亚硬拉', s: '3 × 10–12', rest: '90–120s', tip: '髋向后推，背挺直，拉到腘绳肌有拉伸感' },
-        { n: '腿举', s: '3 × 12–15', rest: '90s', tip: '脚掌全踩，下放到膝约 90°，别锁死膝盖' },
-        { n: '站姿提踵', s: '3 × 15–20', rest: '60s', tip: '顶端停 1 秒，缓慢下放' },
-        { n: '平板支撑', s: '3 × 30–60s', rest: '45s', tip: '臀不翘、腰不塌，收尾核心' }
+        { n: '坐姿哑铃推举', s: '4 × 8–12', rest: '90–120s', cues: [
+          '核心收紧，背靠紧椅背',
+          '下放到耳朵高度，肘略向前',
+          '推起时肘不完全锁死'
+        ] },
+        { n: '哑铃侧平举', s: '4 × 12–15', rest: '60–75s', cues: [
+          '小重量，肘微屈约 10°',
+          '抬到与肩同高即可，不要超过肩',
+          '不耸肩、不甩动，慢下放'
+        ] },
+        { n: '俯身飞鸟 / 面拉', s: '3 × 12–15', rest: '60s', cues: [
+          '上身前倾约 45°，背挺直',
+          '肩胛后收，后束发力',
+          '别用斜方肌把它「提」起来'
+        ] },
+        { n: '杠铃 / 高脚杯深蹲', s: '4 × 8–12', rest: '120s', cues: [
+          '双脚与肩同宽，脚尖略外展',
+          '挺胸收腹，膝髋同时屈，膝盖对准脚尖',
+          '蹲到大腿接近水平，脚跟踩实'
+        ] },
+        { n: '罗马尼亚硬拉', s: '3 × 10–12', rest: '90–120s', cues: [
+          '髋向后推，背挺直，膝盖微屈',
+          '杠铃贴腿下放，到大腿后侧有拉伸感',
+          '起身时用臀部发力，不要弓腰'
+        ] },
+        { n: '腿举', s: '3 × 12–15', rest: '90s', cues: [
+          '脚掌全踩踏板，膝盖对准脚尖',
+          '下放到膝约 90°，臀部不离开靠垫',
+          '蹬起时膝盖不要完全锁死'
+        ] },
+        { n: '站姿提踵', s: '3 × 15–20', rest: '60s', cues: [
+          '前脚掌发力，抬到最高点停 1 秒',
+          '缓慢下放，让脚跟低于脚尖',
+          '扶稳器械，身体不要前后晃'
+        ] },
+        { n: '平板支撑', s: '3 × 30–60s', rest: '45s', cues: [
+          '肘在肩正下方，身体成一条直线',
+          '臀不翘、腰不塌，腹部收紧',
+          '正常呼吸，不要憋气'
+        ] }
       ]
     }
   ];
 
   var TRAIN_TIPS = [
-    { type: 'info', icon: '📅', text: '每周练 3 次（如周一 / 三 / 五），每次 45–65 分钟；练一休一也可以，同一肌群间隔 48 小时以上。' },
-    { type: 'info', icon: '🪶', text: '前 2 周用轻重量学动作，宁轻勿假。重量选「能标准做满规定次数、最后 2 次吃力」的档位。' },
-    { type: 'good', icon: '📈', text: '渐进超负荷：某个动作能标准做到区间上限，下次就加 2.5–5% 重量。' },
-    { type: 'info', icon: '🧘', text: '练前热身 5–10 分钟（动态拉伸 + 1–2 组轻重量找发力）；组间：大复合动作 90–120 秒，小肌群 60 秒。' },
+    { type: 'info', icon: '📅', text: '每周练 3 次（如周一 / 三 / 五），每次 45–65 分钟。ACSM 建议新手每周 2–3 次抗阻训练；WHO 建议成年人每周至少 2 天做肌力训练。' },
+    { type: 'info', icon: '🪶', text: '新手用「能标准做 8–12 次」的负荷（ACSM 2009）：前 2 周先学动作，宁轻勿假，最后 1–2 次觉得吃力但动作不变形。' },
+    { type: 'good', icon: '📈', text: '渐进超负荷：某个动作能标准做到区间上限、还能多做 1–2 次时，下次加 2–10% 负荷（ACSM 2009）。' },
+    { type: 'info', icon: '🧘', text: '先练大肌群 / 多关节动作，再练小肌群 / 单关节动作（ACSM 建议的顺序）；练前热身 5–10 分钟。' },
+    { type: 'info', icon: '⏱', text: '组间休息：增肌 1–2 分钟，练力量 3–5 分钟（ACSM 2009）。本计划的大复合动作按 90–120 秒、小肌群 60 秒。' },
+    { type: 'good', icon: '🚶', text: '每周再加 150–300 分钟中等强度有氧（快走 / 慢跑 / 骑车）或 75–150 分钟高强度（WHO 2020）。' },
     { type: 'good', icon: '🍚', text: '练后 30–60 分钟补 20–30 g 蛋白质 + 一份碳水，顺手记到「记录」页，正好和热量一起算。' }
   ];
 
@@ -2007,12 +2101,20 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
     var dayId = state.train.calendar[dateStr];
     if (!dayId) return [];
     var d = planDay(dayId);
-    var arr = state.train.checks[dateStr];
-    if (!Array.isArray(arr) || arr.length !== d.exercises.length) {
-      arr = d.exercises.map(function () { return false; });
+    var old = state.train.checks[dateStr];
+    var ok = Array.isArray(old) && old.length === d.exercises.length && old.every(function (c, i) {
+      return Array.isArray(c) && c.length === d.exercises[i].cues.length;
+    });
+    if (!ok) {
+      var legacy = Array.isArray(old) ? old : [];
+      var arr = d.exercises.map(function (ex, i) {
+        var done = typeof legacy[i] === 'boolean' ? legacy[i] : false;
+        return ex.cues.map(function () { return done; });
+      });
       state.train.checks[dateStr] = arr;
+      return arr;
     }
-    return arr;
+    return old;
   }
 
   function renderTrain() {
@@ -2138,34 +2240,57 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
     var d = planDay(dayId);
     $('#dayTitle').textContent = title + ' · ' + d.name + ' ' + d.title;
     var checks = trainChecks(key);
-    var doneCount = checks.filter(Boolean).length;
+    var totalCues = 0, doneCues = 0, doneEx = 0;
+    checks.forEach(function (c) {
+      totalCues += c.length;
+      var k = c.filter(Boolean).length;
+      doneCues += k;
+      if (k === c.length) doneEx++;
+    });
     var isDone = !!t.done[key];
     var weight = +state.profile.w || 68;
     var lo = Math.round(3.5 * weight * 0.75), hi = Math.round(5.0 * weight * 0.75);
     $('#trainDay').innerHTML =
       '<div class="trainmeta"><span>⏱ 约 ' + d.minutes + ' 分钟</span>' +
         '<span>🔥 约 ' + lo + '–' + hi + ' kcal（按 ' + weight + ' kg 估，MET 3.5–5.0）</span>' +
-        '<span>已勾 ' + doneCount + '/' + d.exercises.length + '</span>' +
+        '<span>已勾 ' + doneCues + '/' + totalCues + ' 条要点（' + doneEx + '/' + d.exercises.length + ' 个动作）</span>' +
         (isDone ? '<span class="pill ok">已完成</span>' : '') + '</div>' +
+      '<div class="cuehint">点任意一条要领标记完成（划掉）；点动作左侧方框＝整个动作全勾</div>' +
       d.exercises.map(function (ex, i) {
-        return '<div class="exrow" data-i="' + i + '" role="checkbox" tabindex="0" aria-checked="' + (!!checks[i]) + '">' +
-          '<span class="exbox">' + (checks[i] ? '✓' : '') + '</span>' +
+        var cc = checks[i];
+        var all = cc.every(Boolean);
+        return '<div class="exrow" data-i="' + i + '" role="checkbox" tabindex="0" aria-checked="' + all + '">' +
+          '<span class="exbox">' + (all ? '✓' : '') + '</span>' +
           '<span class="exbody"><span class="exn">' + esc(ex.n) + '</span>' +
           '<span class="exmeta"><b>' + esc(ex.s) + '</b><span>组间 ' + esc(ex.rest) + '</span></span>' +
-          '<span class="extip">' + esc(ex.tip) + '</span></span></div>';
+          '<span class="cuelist">' + cc.map(function (ok, j) {
+            return '<button type="button" class="cue" data-i="' + i + '" data-cue="' + j + '" aria-pressed="' + ok + '">' +
+              '<span class="cuedot"></span>' + esc(ex.cues[j]) + '</button>';
+          }).join('') + '</span></span></div>';
       }).join('') +
       '<button class="donebtn' + (isDone ? ' ghost' : '') + '" id="doneBtn">' +
-        (isDone ? '已完成 ✓（点此撤销）' : '完成本次训练并记录（已勾 ' + doneCount + '/' + d.exercises.length + '）') + '</button>';
+        (isDone ? '已完成 ✓（点此撤销）' : '完成本次训练并记录（已勾 ' + doneCues + '/' + totalCues + ' 条要点）') + '</button>';
 
     $$('#trainDay .exrow').forEach(function (row) {
-      function toggle() {
+      function toggleAll() {
         var i = +row.dataset.i;
-        checks[i] = !checks[i];
+        var all = checks[i].every(Boolean);
+        checks[i] = checks[i].map(function () { return !all; });
         save();
         renderTrainDay();
       }
-      row.onclick = toggle;
-      row.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } };
+      row.onclick = toggleAll;
+      row.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleAll(); } };
+    });
+
+    $$('#trainDay .cue').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var i = +b.dataset.i, j = +b.dataset.cue;
+        checks[i][j] = !checks[i][j];
+        save();
+        renderTrainDay();
+      };
     });
 
     $('#doneBtn').onclick = function () {
@@ -2175,13 +2300,12 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
         toast('已撤销这天的完成标记');
         return;
       }
-      var n = checks.filter(Boolean).length;
-      if (n === 0) { toast('先勾几个完成的动作吧'); return; }
+      if (doneCues === 0) { toast('先勾几条完成的动作要领吧'); return; }
       t.done[key] = true;
-      t.history.push({ date: key, day: d.id, ts: Date.now(), done: n, total: d.exercises.length });
+      t.history.push({ date: key, day: d.id, ts: Date.now(), done: doneEx, total: d.exercises.length });
       if (t.history.length > 60) t.history = t.history.slice(-60);
       save(); renderTrain();
-      toast(d.name + ' · ' + d.title + ' 已完成（' + n + '/' + d.exercises.length + '）');
+      toast(d.name + ' · ' + d.title + ' 已完成（' + doneCues + '/' + totalCues + ' 条要点）');
     };
   }
 
