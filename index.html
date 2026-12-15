@@ -94,6 +94,9 @@ section.pane.on{display:block}
   .card{padding:14px}
   /* 顶栏收紧：隐藏英文名、统计行字号降一档，避免顶栏占三行 */
   .brand em{display:none}
+  /* 5 个标签在 390px 宽度下要挤得下 */
+  .tabs{gap:2px;padding:3px}
+  .tabs button{padding:6px 8px;font-size:12px}
   .bar{padding:8px 14px;gap:10px}
   .hstat{font-size:12px;gap:4px}
   .hstat b{font-size:17px}
@@ -261,6 +264,25 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
   .grams input[type=number]{font-size:17px}
 }
 @media(max-width:430px){.rrow .tag{display:none}.lg{font-size:12.5px}}
+/* ---- 训练 ----
+   （主体样式复用已有卡片/分段按钮；这里补动作行、完成按钮、历史列表） */
+.exrow{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px dashed var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.exrow:last-of-type{border-bottom:0}
+.exbox{flex:none;width:20px;height:20px;margin-top:1px;border-radius:6px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;color:transparent;background:var(--card);transition:all .15s}
+.exrow[aria-checked="true"] .exbox{background:var(--brand);border-color:var(--brand);color:#fff}
+.exrow[aria-checked="true"] .exn{color:var(--ink3);text-decoration:line-through}
+.exbody{flex:1;min-width:0}
+.exn{font-size:14px;font-weight:600}
+.exmeta{font-size:12px;color:var(--ink2);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap}
+.exmeta b{color:var(--ink);font-weight:600}
+.extip{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.55}
+.donebtn{width:100%;margin-top:12px;padding:11px;border-radius:11px;background:var(--brand);color:#fff;font-weight:600;font-size:14px;box-shadow:0 6px 16px -8px rgba(22,163,74,.9)}
+.donebtn:hover{background:#15803d}
+.donebtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.trainmeta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:2px 0 6px}
+.histrow{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.histrow:last-child{border-bottom:0}
+.histrow .hd{color:var(--ink3);font-size:12px}
 @media print{header.top,#toast,.mealseg,.search,.chips,.addbtn{display:none}}
 </style>
 
@@ -291,6 +313,7 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
       <button role="tab" data-tab="log" aria-selected="true">记录</button>
       <button role="tab" data-tab="stats" aria-selected="false">营养分析</button>
       <button role="tab" data-tab="goal" aria-selected="false">我的目标</button>
+      <button role="tab" data-tab="train" aria-selected="false">训练</button>
       <button role="tab" data-tab="about" aria-selected="false">数据来源</button>
     </nav>
     <button class="iconbtn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">◐</button>
@@ -405,6 +428,23 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
           <div id="goalMacros"></div>
           <p class="note">供能比区间参照 WHO/FAO《膳食、营养与慢性病预防》（TRS 916）：蛋白质 10–15%、脂肪 15–30%、可利用碳水 55–75%；膳食纤维 25–40 g/日；蔬果 ≥400 g/日。</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 训练 ============ -->
+  <section class="pane" id="pane-train" role="tabpanel">
+    <div class="grid2">
+      <div>
+        <div class="card">
+          <h2>新手三分化 · 三练循环 <span class="r" id="trainHint"></span></h2>
+          <div class="mealseg" id="daySeg"></div>
+          <div id="trainDay"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card"><h2>训练记录 <span class="r" id="weekCount"></span></h2><div id="trainHistory"></div></div>
+        <div class="card"><h2>怎么练（新手版）</h2><div class="tips" id="trainTips"></div></div>
       </div>
     </div>
   </section>
@@ -916,7 +956,8 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
       target: null,
       logs: [],
       custom: [],
-      freq: {}
+      freq: {},
+      train: { history: [], checks: {}, viewDay: null }
     };
   }
   function loadState() {
@@ -934,6 +975,13 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
       m.logs = Array.isArray(s.logs) ? s.logs.filter(function (l) { return l && l.per && l.g > 0; }) : [];
       m.custom = Array.isArray(s.custom) ? s.custom : [];
       m.freq = (s.freq && typeof s.freq === 'object') ? s.freq : {};
+      if (s.train && typeof s.train === 'object') {
+        m.train = {
+          history: Array.isArray(s.train.history) ? s.train.history : [],
+          checks: (s.train.checks && typeof s.train.checks === 'object') ? s.train.checks : {},
+          viewDay: s.train.viewDay || null
+        };
+      }
       if (s.profile) {
         m.profile = {
           sex: s.profile.sex === 'f' ? 'f' : 'm',
@@ -1491,6 +1539,162 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
       '<div class="kv"><span class="k">今日记录</span><span class="v">' + state.logs.length + ' 项</span></div>';
   }
 
+  /* ================= 训练计划（新手三分化） =================
+     结构：Day1 胸+三头 / Day2 背+二头 / Day3 肩+腿，三练一循环。
+     依据：三个训练视频的标题与常见新手三分化安排整理；动作顺序为「大复合 → 孤立 → 核心」。 */
+  var PLAN = [
+    {
+      id: 'd1', name: 'Day 1', title: '胸 + 三头', minutes: '45–55',
+      exercises: [
+        { n: '平板杠铃卧推', s: '4 × 8–12', rest: '90–120s', tip: '肩胛后收下沉，杠落到胸口中线，肘约 45°' },
+        { n: '上斜哑铃卧推', s: '3 × 10–12', rest: '75–90s', tip: '凳面 30°，下放到胸部两侧，推起不砸铃' },
+        { n: '器械夹胸 / 哑铃飞鸟', s: '3 × 12–15', rest: '60s', tip: '肘微屈固定，像抱一棵大树，不要耸肩' },
+        { n: '绳索下压', s: '3 × 12–15', rest: '60–75s', tip: '大臂夹紧身体不动，只动前臂' },
+        { n: '过顶臂屈伸', s: '3 × 10–12', rest: '60–75s', tip: '沉肘，肘尖朝前，别外扩' },
+        { n: '窄距俯卧撑', s: '3 × 10–15', rest: '60s', tip: '双手与肩同宽，身体成一条直线（做不了就跪姿）' }
+      ]
+    },
+    {
+      id: 'd2', name: 'Day 2', title: '背 + 二头', minutes: '45–55',
+      exercises: [
+        { n: '高位下拉', s: '4 × 10–12', rest: '90–120s', tip: '先沉肩再下拉到锁骨，肘朝下，别往后甩' },
+        { n: '坐姿划船', s: '4 × 10–12', rest: '90s', tip: '挺胸，拉到腹部，肩胛后收' },
+        { n: '单臂哑铃划船', s: '3 × 10–12 / 侧', rest: '75s', tip: '躯干稳住，沿身体拉向髋部' },
+        { n: '直臂下压', s: '3 × 12–15', rest: '60s', tip: '肘微屈后固定，用背阔肌带动' },
+        { n: '杠铃 / 哑铃弯举', s: '3 × 10–12', rest: '75s', tip: '大臂不前移，下放控制 2 秒' },
+        { n: '锤式弯举', s: '3 × 12–15', rest: '60s', tip: '掌心相对，不要借力晃身体' }
+      ]
+    },
+    {
+      id: 'd3', name: 'Day 3', title: '肩 + 腿', minutes: '55–65',
+      exercises: [
+        { n: '坐姿哑铃推举', s: '4 × 8–12', rest: '90–120s', tip: '核心收紧，下放到耳朵高度，肘略前' },
+        { n: '哑铃侧平举', s: '4 × 12–15', rest: '60–75s', tip: '小重量，抬到与肩同高，不耸肩' },
+        { n: '俯身飞鸟 / 面拉', s: '3 × 12–15', rest: '60s', tip: '上身前倾，后束发力，别用斜方肌' },
+        { n: '杠铃 / 高脚杯深蹲', s: '4 × 8–12', rest: '120s', tip: '挺胸收腹，膝髋同时屈，膝盖对准脚尖' },
+        { n: '罗马尼亚硬拉', s: '3 × 10–12', rest: '90–120s', tip: '髋向后推，背挺直，拉到腘绳肌有拉伸感' },
+        { n: '腿举', s: '3 × 12–15', rest: '90s', tip: '脚掌全踩，下放到膝约 90°，别锁死膝盖' },
+        { n: '站姿提踵', s: '3 × 15–20', rest: '60s', tip: '顶端停 1 秒，缓慢下放' },
+        { n: '平板支撑', s: '3 × 30–60s', rest: '45s', tip: '臀不翘、腰不塌，收尾核心' }
+      ]
+    }
+  ];
+
+  var TRAIN_TIPS = [
+    { type: 'info', icon: '📅', text: '每周练 3 次（如周一 / 三 / 五），每次 45–65 分钟；练一休一也可以，同一肌群间隔 48 小时以上。' },
+    { type: 'info', icon: '🪶', text: '前 2 周用轻重量学动作，宁轻勿假。重量选「能标准做满规定次数、最后 2 次吃力」的档位。' },
+    { type: 'good', icon: '📈', text: '渐进超负荷：某个动作能标准做到区间上限，下次就加 2.5–5% 重量。' },
+    { type: 'info', icon: '🧘', text: '练前热身 5–10 分钟（动态拉伸 + 1–2 组轻重量找发力）；组间：大复合动作 90–120 秒，小肌群 60 秒。' },
+    { type: 'good', icon: '🍚', text: '练后 30–60 分钟补 20–30 g 蛋白质 + 一份碳水，顺手记到「记录」页，正好和热量一起算。' }
+  ];
+
+  function planDay(id) {
+    for (var i = 0; i < PLAN.length; i++) if (PLAN[i].id === id) return PLAN[i];
+    return PLAN[0];
+  }
+  function suggestDayId() {
+    var h = state.train.history;
+    if (!h.length) return 'd1';
+    var last = h[h.length - 1].day, idx = 0;
+    for (var i = 0; i < PLAN.length; i++) if (PLAN[i].id === last) idx = i;
+    return PLAN[(idx + 1) % PLAN.length].id;
+  }
+  function trainChecks(dayId) {
+    var d = planDay(dayId);
+    var arr = state.train.checks[dayId];
+    if (!Array.isArray(arr) || arr.length !== d.exercises.length) {
+      arr = d.exercises.map(function () { return false; });
+      state.train.checks[dayId] = arr;
+    }
+    return arr;
+  }
+
+  function renderTrain() {
+    var t = state.train;
+    var suggest = suggestDayId();
+    if (!t.viewDay || !t.checks) t.viewDay = suggest;
+    // 处理历史遗留的无效 viewDay
+    var valid = false;
+    for (var i = 0; i < PLAN.length; i++) if (PLAN[i].id === t.viewDay) valid = true;
+    if (!valid) t.viewDay = suggest;
+
+    $('#trainHint').textContent = '今天建议：' + planDay(suggest).name + ' · ' + planDay(suggest).title;
+    $('#daySeg').innerHTML = PLAN.map(function (d) {
+      return '<button type="button" data-day="' + d.id + '" aria-pressed="' + (t.viewDay === d.id) + '">' +
+        d.name + ' · ' + d.title + '</button>';
+    }).join('');
+    $$('#daySeg button').forEach(function (b) {
+      b.onclick = function () { state.train.viewDay = b.dataset.day; save(); renderTrain(); };
+    });
+
+    renderTrainDay();
+    renderTrainHistory();
+
+    $('#trainTips').innerHTML = TRAIN_TIPS.map(function (x) {
+      return '<div class="tip ' + x.type + '"><span class="ti">' + x.icon + '</span><span>' + x.text + '</span></div>';
+    }).join('');
+  }
+
+  function renderTrainDay() {
+    var d = planDay(state.train.viewDay);
+    var checks = trainChecks(d.id);
+    var doneCount = checks.filter(Boolean).length;
+    var weight = +state.profile.w || 68;
+    var lo = Math.round(3.5 * weight * 0.75), hi = Math.round(5.0 * weight * 0.75);
+    $('#trainDay').innerHTML =
+      '<div class="trainmeta"><span>⏱ 约 ' + d.minutes + ' 分钟</span>' +
+        '<span>🔥 约 ' + lo + '–' + hi + ' kcal（按 ' + weight + ' kg 估，力量训练 MET 3.5–5.0）</span>' +
+        '<span>已勾 ' + doneCount + '/' + d.exercises.length + '</span></div>' +
+      d.exercises.map(function (ex, i) {
+        return '<div class="exrow" data-i="' + i + '" role="checkbox" tabindex="0" aria-checked="' + (!!checks[i]) + '">' +
+          '<span class="exbox">' + (checks[i] ? '✓' : '') + '</span>' +
+          '<span class="exbody"><span class="exn">' + esc(ex.n) + '</span>' +
+          '<span class="exmeta"><b>' + esc(ex.s) + '</b><span>组间 ' + esc(ex.rest) + '</span></span>' +
+          '<span class="extip">' + esc(ex.tip) + '</span></span></div>';
+      }).join('') +
+      '<button class="donebtn" id="doneBtn">完成本次训练并记录（已勾 ' + doneCount + '/' + d.exercises.length + '）</button>';
+
+    $$('#trainDay .exrow').forEach(function (row) {
+      function toggle() {
+        var i = +row.dataset.i;
+        checks[i] = !checks[i];
+        save();
+        renderTrainDay();
+        // 重渲染后原节点已失效，滚动位置保持不变
+      }
+      row.onclick = toggle;
+      row.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } };
+    });
+
+    $('#doneBtn').onclick = function () {
+      var n = checks.filter(Boolean).length;
+      if (n === 0) { toast('先勾几个完成的动作吧'); return; }
+      state.train.history.push({ date: todayStr(), day: d.id, ts: Date.now(), done: n, total: d.exercises.length });
+      if (state.train.history.length > 60) state.train.history = state.train.history.slice(-60);
+      state.train.checks[d.id] = d.exercises.map(function () { return false; });
+      state.train.viewDay = null;
+      save();
+      renderTrain();
+      toast(d.name + ' · ' + d.title + ' 已记录（' + n + '/' + d.exercises.length + '），下次练 ' + planDay(suggestDayId()).name);
+    };
+  }
+
+  function renderTrainHistory() {
+    var h = state.train.history.slice().reverse();
+    var week = 0, now = Date.now();
+    state.train.history.forEach(function (x) { if (now - (x.ts || 0) < 7 * 864e5) week++; });
+    $('#weekCount').textContent = '近 7 天 ' + week + ' 次';
+    if (!h.length) {
+      $('#trainHistory').innerHTML = '<div class="empty">还没有训练记录。<br>勾完当天的动作，点「完成本次训练」就会记在这里。</div>';
+      return;
+    }
+    $('#trainHistory').innerHTML = h.slice(0, 8).map(function (x) {
+      var d = planDay(x.day);
+      return '<div class="histrow"><span><b>' + d.name + '</b> · ' + esc(d.title) + '</span>' +
+        '<span class="hd">' + esc(x.date) + (x.total ? ' · ' + x.done + '/' + x.total + ' 动作' : '') + '</span></div>';
+    }).join('');
+  }
+
   /* ================= 主题 / 标签 / 导出 ================= */
   function applyTheme() {
     var t = state.theme;
@@ -1504,6 +1708,7 @@ const ICON_SPRITE = "<svg xmlns=\"http://www.w3.org/2000/svg\" style=\"position:
     $$('.pane').forEach(function (s) { s.classList.toggle('on', s.id === 'pane-' + name); });
     if (name === 'stats') renderStats();
     if (name === 'goal') renderGoal();
+    if (name === 'train') renderTrain();
     if (name === 'about') renderDataStat();
   }
 
