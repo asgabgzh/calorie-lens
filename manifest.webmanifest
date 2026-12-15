@@ -1,0 +1,20 @@
+{
+  "name": "热量镜 CalorieLens · 今日饮食热量",
+  "short_name": "热量镜",
+  "description": "输入今天吃了什么，算出热量与三大营养素供能比，并对照 WHO/FAO 参考区间给出的调整建议。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#f3f5f8",
+  "theme_color": "#16a34a",
+  "categories": ["health", "food", "lifestyle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
