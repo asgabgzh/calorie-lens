@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>热量镜 CalorieLens · 今日饮食热量计算</title>
 <meta name="description" content="输入今天吃了什么，按克数算出热量与三大营养素；食物成分数据取自 FAO/WHO 食物成分体系，能量系数与每日需要量依据 WHO/FAO 文献。">
 <style>
@@ -12,23 +14,33 @@
   --line:#e4e9f0; --brand:#16a34a; --brand2:#0d9488;
   --p:#3b82f6; --f:#f59e0b; --c:#10b981; --a:#a855f7;
   --ok:#15803d; --warn:#b45309; --over:#dc2626;
-  --r:16px; --sh:0 1px 2px rgba(15,23,42,.04), 0 10px 30px -18px rgba(15,23,42,.35);
+  --r:18px; --sh:0 1px 2px rgba(15,23,42,.04), 0 10px 30px -18px rgba(15,23,42,.35);
+  --sh2:0 2px 6px rgba(15,23,42,.06), 0 18px 44px -22px rgba(15,23,42,.45);
+  --grad:linear-gradient(135deg,#22c55e,#0ea5e9);
+  --brand-soft:rgba(22,163,74,.10);
+  --bar:rgba(243,245,248,.84);
+  --glow:radial-gradient(1100px 340px at 50% -140px, rgba(34,197,94,.10), transparent 68%);
 }
 :root[data-theme="dark"]{
   --bg:#0e1117; --card:#151a22; --soft:#1a202b;
   --ink:#eef2f7; --ink2:#b7c0cd; --ink3:#7d8796;
   --line:#242c38; --ok:#4ade80; --warn:#fbbf24; --over:#f87171;
   --sh:0 1px 2px rgba(0,0,0,.5), 0 10px 30px -18px rgba(0,0,0,.9);
+  --sh2:0 2px 8px rgba(0,0,0,.5), 0 22px 50px -26px rgba(0,0,0,1);
+  --brand-soft:rgba(34,197,94,.14);
+  --bar:rgba(14,17,23,.84);
+  --glow:radial-gradient(1100px 340px at 50% -140px, rgba(14,165,233,.12), transparent 68%);
 }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{
-  background:var(--bg); color:var(--ink);
+  background:var(--glow), var(--bg); background-attachment:fixed; color:var(--ink);
   font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
 }
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0;padding:0}
+button{cursor:pointer;background:none;border:0;padding:0;transition:background .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .12s ease}
+button:active{transform:scale(.985)}
 h1,h2,h3,p{margin:0}
 .wrap{max-width:1160px;margin:0 auto;padding:0 18px 88px}
 /* iOS 刘海屏 / home indicator 安全区 */
@@ -38,25 +50,36 @@ header.top{padding-top:env(safe-area-inset-top, 0px)}
 .num{font-variant-numeric:tabular-nums}
 
 /* ---------- 顶栏 ---------- */
-header.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top{position:sticky;top:0;z-index:30;background:var(--bar);border-bottom:1px solid var(--line);
+  -webkit-backdrop-filter:saturate(170%) blur(14px); backdrop-filter:saturate(170%) blur(14px)}
+@supports not ((-webkit-backdrop-filter: blur(2px)) or (backdrop-filter: blur(2px))){
+  header.top{background:var(--bg)}
+}
 .bar{max-width:1160px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
-.logo{width:32px;height:32px;border-radius:10px;display:block;object-fit:cover;background:#0b0b0d;box-shadow:0 4px 12px -6px rgba(0,0,0,.55)}
-.brand b{font-size:16px;letter-spacing:.01em;white-space:nowrap}
+.logo{width:32px;height:32px;border-radius:11px;display:block;object-fit:cover;background:#0b0b0d;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+.brand b{font-size:16px;font-weight:800;letter-spacing:.01em;white-space:nowrap;color:var(--ink)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+}
 .brand em{font-style:normal;font-size:11px;color:var(--ink3);margin-left:5px;letter-spacing:.03em}
 .hstat{margin-left:auto;display:flex;align-items:baseline;gap:5px;font-size:13px;color:var(--ink2);white-space:nowrap}
 .hstat b{font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
 .tabs{display:flex;gap:3px;background:var(--line);padding:3px;border-radius:12px}
 .tabs button{padding:6px 12px;border-radius:9px;font-size:13px;color:var(--ink2);white-space:nowrap}
-.tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(15,23,42,.12)}
-.iconbtn{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;font-size:14px;color:var(--ink2);background:var(--card)}
+.tabs{transition:background .2s ease}
+.tabs button[aria-selected="true"]{background:var(--card);color:var(--brand);font-weight:700;box-shadow:0 2px 8px -3px rgba(15,23,42,.28)}
+.iconbtn{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font-size:14px;color:var(--ink2);background:var(--card)}
+.iconbtn:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
 .iconbtn:hover{color:var(--ink)}
 
 /* ---------- 通用卡片 ---------- */
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;min-width:0;transition:box-shadow .2s ease, transform .2s ease}
+@media(hover:hover){.card:hover{box-shadow:var(--sh2)}}
 .card + .card{margin-top:14px}
-.card h2{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--ink3);text-transform:uppercase;margin-bottom:12px}
-.card h2 .r{float:right;font-weight:500;letter-spacing:0;text-transform:none}
+.card h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--ink3);text-transform:uppercase;margin-bottom:12px}
+.card h2::before{content:"";flex:none;width:3px;height:13px;border-radius:2px;background:var(--grad)}
+.card h2 .r{margin-left:auto;max-width:100%;display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;font-weight:500;letter-spacing:0;text-transform:none;text-align:right}
 section.pane{display:none;padding-top:18px}
 section.pane.on{display:block}
 .grid2{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:14px;align-items:start}
@@ -75,7 +98,7 @@ section.pane.on{display:block}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
 .chip{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--ink2);background:var(--card);display:inline-flex;align-items:center;gap:5px}
 .chip i{width:7px;height:7px;border-radius:50%;display:inline-block}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:transparent;font-weight:600;box-shadow:0 8px 18px -12px rgba(22,163,74,.9)}
 .chip[aria-pressed="true"] i{background:var(--card)}
 .rhint{font-size:11.5px;color:var(--ink3);padding:8px 2px 2px;letter-spacing:.02em}
 .results{margin-top:2px;max-height:392px;overflow:auto;padding-right:2px}
@@ -103,8 +126,8 @@ section.pane.on{display:block}
   .hstat{font-size:12px;gap:4px}
   .hstat b{font-size:17px}
 }
-.rrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:11px;border:1px solid transparent}
-.rrow:hover{background:var(--soft);border-color:var(--line)}
+.rrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border-radius:13px;border:1px solid transparent}
+.rrow:hover{background:var(--soft);border-color:var(--line);transform:translateY(-1px)}
 .rrow[aria-selected="true"]{background:rgba(22,163,74,.09);border-color:rgba(22,163,74,.5)}
 .rrow .rn{min-width:0;flex:1}
 .rrow .rn b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -122,7 +145,7 @@ section.pane.on{display:block}
 .thumb.lg .ic{width:27px;height:27px}
 .ic.xs{width:16px;height:16px;margin-right:5px}
 .eart{display:block;margin:2px auto 12px;opacity:.95}
-.empty{padding:26px 10px;text-align:center;color:var(--ink3);font-size:13px;line-height:1.7}
+.empty{padding:30px 12px;text-align:center;color:var(--ink3);font-size:13px;line-height:1.8}
 
 /* 选中食物分量面板 */
 .selbox{margin-top:12px;border:1px dashed rgba(22,163,74,.55);border-radius:12px;background:rgba(22,163,74,.05);padding:12px}
@@ -135,8 +158,8 @@ section.pane.on{display:block}
 .serv{display:flex;gap:6px;flex-wrap:wrap}
 .serv button{padding:4px 9px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink2)}
 .serv button:hover{border-color:var(--brand);color:var(--ok)}
-.addbtn{margin-left:auto;padding:9px 16px;border-radius:11px;background:var(--brand);color:#fff;font-weight:600;font-size:14px;box-shadow:0 6px 16px -8px rgba(22,163,74,.9)}
-.addbtn:hover{background:#15803d}
+.addbtn{margin-left:auto;padding:10px 18px;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;font-size:14px;box-shadow:0 10px 22px -12px rgba(22,163,74,.95)}
+.addbtn:hover{filter:brightness(1.06)}
 .addbtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 
 /* ---------- 今日清单 ---------- */
@@ -145,7 +168,7 @@ section.pane.on{display:block}
 .meal-head{display:flex;align-items:center;justify-content:space-between;padding:0 2px 4px;font-size:13px;font-weight:600}
 .meal-head .ml{display:flex;align-items:center}
 .meal-head .mc{color:var(--ink3);font-weight:500;font-variant-numeric:tabular-nums}
-.lrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px}
+.lrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:11px}
 .lrow:hover{background:var(--soft)}
 .lrow .lname{flex:1;min-width:0;display:flex;align-items:center;gap:7px}
 .lrow .lname b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -165,7 +188,7 @@ section.pane.on{display:block}
 .big .u{font-size:14px;color:var(--ink2)}
 .big .tgt{font-size:13px;color:var(--ink3);margin-left:auto}
 .pbar{height:9px;border-radius:999px;background:var(--line);overflow:hidden;margin:12px 0 6px}
-.pbar > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#34d399,#16a34a);transition:width .35s ease}
+.pbar > i{display:block;height:100%;border-radius:999px;background:var(--grad);box-shadow:0 0 14px -4px rgba(34,197,94,.75);transition:width .35s ease}
 .pbar.over > i{background:linear-gradient(90deg,#f59e0b,#dc2626)}
 .pmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3)}
 .donutwrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:14px}
@@ -222,13 +245,17 @@ section.pane.on{display:block}
 .seg button{flex:1;padding:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:13px;color:var(--ink2)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:600}
 .readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin-top:14px}
-.ro{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ro{background:linear-gradient(180deg,var(--soft),var(--card));border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.ro .rov{font-size:22px;line-height:1.25;color:var(--ink)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .ro .rov{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+}.ro.hl .rov{color:var(--ok)}
 .ro .rok{font-size:11.5px;color:var(--ink3)}
 .ro .rov{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .ro .rov small{font-size:11px;font-weight:500;color:var(--ink3);margin-left:3px}
 .ro.hl{background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.35)}
 .ro.hl .rov{color:var(--ok)}
-.note{font-size:12px;color:var(--ink3);line-height:1.7;margin-top:10px}
+.note{font-size:12px;color:var(--ink3);line-height:1.75;margin-top:10px}
 
 /* ---------- 关于 ---------- */
 .src{display:flex;gap:11px;padding:11px 0;border-bottom:1px dashed var(--line)}
@@ -255,7 +282,7 @@ details.custom[open] summary::before{content:"− "}
 
 /* ---------- 提示条 ---------- */
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:99;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
-.tmsg{background:#0f172a;color:#fff;padding:9px 16px;border-radius:11px;font-size:13px;box-shadow:0 10px 28px -10px rgba(0,0,0,.6);opacity:0;transition:.25s;max-width:88vw}
+.tmsg{background:rgba(15,23,42,.92);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;box-shadow:0 14px 34px -14px rgba(0,0,0,.7);opacity:0;transform:translateY(8px);transition:opacity .22s ease, transform .22s ease;max-width:88vw;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .tmsg.on{opacity:1;transform:translateY(0)}
 /* ---- iOS / 移动端适配 ---- */
 html{-webkit-text-size-adjust:100%}
@@ -285,8 +312,8 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .cue[aria-pressed="true"]{color:var(--ink3);text-decoration:line-through;text-decoration-thickness:1px}
 .cue[aria-pressed="true"] .cuedot{background:var(--brand)}
 .extip{display:none}
-.donebtn{width:100%;margin-top:12px;padding:11px;border-radius:11px;background:var(--brand);color:#fff;font-weight:600;font-size:14px;box-shadow:0 6px 16px -8px rgba(22,163,74,.9)}
-.donebtn:hover{background:#15803d}
+.donebtn{width:100%;margin-top:12px;padding:12px;border-radius:12px;background:var(--grad);color:#fff;font-weight:700;font-size:14px;box-shadow:0 12px 26px -14px rgba(22,163,74,.95)}
+.donebtn:hover{filter:brightness(1.06)}
 .donebtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .trainmeta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:2px 0 6px;align-items:center}
 /* ---- 训练日历 ---- */
@@ -310,7 +337,8 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 /* ---- 外刊精选 ---- */
 .artlist{display:flex;flex-direction:column;gap:10px}
 .art{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
-.art>summary{list-style:none;cursor:pointer;padding:11px 13px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.art>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.art>summary:hover{background:var(--soft)}
 .artt{overflow-wrap:anywhere}
 @media(max-width:640px){.art>summary .artt{flex:1 1 100%}}
 .art>summary::-webkit-details-marker{display:none}
@@ -354,13 +382,19 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .trshow{margin:10px 0;padding:7px 12px;border-radius:9px;border:1px solid var(--brand);color:var(--brand);font-size:12.5px;font-weight:600;background:var(--card)}
 .tren{font-size:13px;line-height:1.85;color:var(--ink2);background:rgba(22,163,74,.07);border-left:3px solid var(--brand);padding:10px 12px;border-radius:0 8px 8px 0}
 .trpts{margin:0;padding-left:18px;font-size:12px;line-height:1.8;color:var(--ink2)}
+/* ---- 阅读三档模式 ---- */
+#artList[data-mode="en"] .slzh{display:none !important}
+#artList[data-mode="zh"] .sl{display:none}
+#artList[data-mode="zh"] .slzh{display:block !important}
+.slgram{display:block;margin-top:5px;font-size:11.5px;line-height:1.6;color:var(--ink3);border-top:1px dashed var(--line);padding-top:4px}
 /* ---- 逐句点开 ---- */
 .senthint{font-size:11.5px;color:var(--ink3);margin:2px 0 8px}
 .para{margin:6px 0 12px}
 .sl{display:block;width:100%;text-align:left;font-size:13.5px;line-height:1.8;padding:4px 8px;margin:1px 0;border-radius:8px;border:0;background:transparent;color:var(--ink)}
 .sl:hover{background:var(--soft)}
 .sl[aria-pressed="true"]{background:rgba(22,163,74,.08)}
-.slzh{font-size:12.5px;line-height:1.75;color:var(--ink2);padding:4px 10px 8px 14px;margin:0 0 6px 4px;border-left:2px solid rgba(22,163,74,.45);background:rgba(22,163,74,.05);border-radius:0 8px 8px 0}
+.slzh{font-size:12.5px;line-height:1.75;color:var(--ink2);padding:5px 11px 9px 14px;margin:0 0 7px 4px;border-left:2px solid rgba(22,163,74,.5);background:var(--brand-soft);border-radius:0 10px 10px 0;animation:reveal .2s ease}
+@keyframes reveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 /* ---- 中文参考译文 ---- */
 .zhshow{margin:12px 0 4px;padding:7px 12px;border-radius:9px;border:1px solid var(--brand);color:var(--brand);font-size:12.5px;font-weight:600;background:var(--card)}
 .zhbody{border-left:3px solid var(--brand);background:rgba(22,163,74,.06);border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:6px}
@@ -414,6 +448,19 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .histrow{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .histrow:last-child{border-bottom:0}
 .histrow .hd{color:var(--ink3);font-size:12px}
+/* ---- 视觉细节 ---- */
+@media(hover:hover){
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--ink3)}
+  ::-webkit-scrollbar-track{background:transparent}
+  .plink a:hover, .src .sb a:hover{color:var(--brand)}
+}
+.plink a{transition:color .16s ease}
+.kv{padding:9px 0}
+.histrow{padding:9px 0}
+.tip{transition:transform .16s ease}
+@media(hover:hover){.tip:hover{transform:translateX(2px)}}
 @media print{header.top,#toast,.mealseg,.search,.chips,.addbtn{display:none}}
 </style>
 
@@ -644,6 +691,11 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
           <div class="step"><span class="stepn">3</span><div><b>复盘</b><p>做好笔记、及时复习、查漏补缺：未掌握的重点看，已掌握的大略看；生词要复习背诵。</p></div></div>
         </div>
       </div>
+      <div class="mealseg" id="artModeSeg" style="margin-bottom:10px">
+        <button type="button" data-m="en" aria-pressed="false">只看英文</button>
+        <button type="button" data-m="both" aria-pressed="true">英中对照</button>
+        <button type="button" data-m="zh" aria-pressed="false">只看中文</button>
+      </div>
       <div id="artList" class="artlist"></div>
       <div class="card" style="margin-top:14px">
         <h2>栏目入口（跳转原文）</h2>
@@ -691,6 +743,15 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
           <div class="src"><div class="sn">L</div><div class="sb"><b>NSCA · 动作技术资料（Romanian Deadlift 等）</b><br><a href="https://dxpprod.nsca.com/education/articles/kinetic-select/knee-to-toe-squat/" target="_blank" rel="noopener">nsca.com · Kinetic Select</a><br><em>硬拉/深蹲等动作的髋铰链、膝盖对准脚尖等技术要点</em></div></div>
           <div class="src"><div class="sn">M</div><div class="sb"><b>ExRx.net · 动作技术标准库</b><br><a href="https://exrx.net/" target="_blank" rel="noopener">exrx.net</a><br><em>各动作的标准执行要点与常见错误参考</em></div></div>
           <div class="src"><div class="sn">N</div><div class="sb"><b>wger · 开源健身数据库（动作配图）</b><br><a href="https://wger.de" target="_blank" rel="noopener">wger.de</a><br><em>动作库 27 张示意图来自 wger 社区贡献，CC BY-SA 3.0 / 4.0，作者署名见每张图下方</em></div></div>
+        </div>
+        <div class="card">
+          <h2>安全与隐私</h2>
+          <div class="src"><div class="sn">1</div><div class="sb"><b>完全不联网</b><br><em>食物库、图标、动作配图、语录背景全部内联在本文件里；页面带 Content-Security-Policy（default-src 'none'），外部脚本 / 样式 / 图片一律无法加载。</em></div></div>
+          <div class="src"><div class="sn">2</div><div class="sb"><b>不上传数据</b><br><em>没有任何网络请求，饮食记录、训练日历只写在本机浏览器的 localStorage 里。</em></div></div>
+          <div class="src"><div class="sn">3</div><div class="sb"><b>防 XSS 双保险</b><br><em>所有渲染走 HTML 转义（esc）；自定义食物名、从存档读入的每一个字段都做长度与数值范围校验，恶意内容只会被当作纯文本显示。</em></div></div>
+          <div class="src"><div class="sn">4</div><div class="sb"><b>存档自我保护</b><br><em>克数限 0.5–3000 g、单位热量限 0–950 kcal/100g、条数上限 400；存档超过 900 KB 自动丢弃最早记录，超过 2 MB 的存档直接忽略，避免卡死或撑爆存储。</em></div></div>
+          <div class="src"><div class="sn">5</div><div class="sb"><b>外链安全</b><br><em>所有外部链接只允许 https，并带 rel="noopener noreferrer"，防止被打开的页面反向控制本页。</em></div></div>
+          <div class="src"><div class="sn">6</div><div class="sb"><b>局域网模式的服务端</b><br><em>内置的 serve.mjs 只放行白名单扩展名，禁止隐藏文件（.git / .env）与路径穿越，并附加 CSP、nosniff、no-referrer、X-Frame-Options 等响应头。</em></div></div>
         </div>
         <div class="card">
           <h2>图标与许可</h2>
@@ -1038,6 +1099,7 @@ var ARTICLES = [
       'The practical lesson is simple: treat sleep as part of studying, not as its opposite. A regular bedtime and a dark, quiet room cost far less than a tutoring class.'
     ],
     zh: ["学生常常把睡眠当作考试临近时最先能削减的东西。这逻辑听起来合理：在床上的时间少了，看书的时间就多了。然而，关于记忆的研究讲的是另一个故事。在深度睡眠中，大脑会重放你白天学到的内容，并把它转入长期储存。打断这个过程，你午夜学的东西可能撑不到第二天早上。","这个效应很容易在自己身上验证。学一组单词，然后睡八个小时。改天只睡五个小时，重复这个实验。大多数人睡足一晚之后能记住的明显更多。","睡眠还保护情绪和注意力，而这两者都决定了你在课堂上能吸收多少。一个疲惫的学生可以把一页书读三遍，却还是不知道它说了什么。","实际的结论很简单：把睡眠当成学习的一部分，而不是它的对立面。固定的就寝时间，加上一间黑暗安静的房间，成本远低于一节辅导课。"],
+    notes: [["主干 treat A as B；the first thing 后接省略 that 的定语从句，when 引导时间状语从句","冒号后作解释；fewer ... means ... 是「比较级 + 推论」句式","however 作插入语；tell a different story＝说法不一样","what 引导宾语从句；and 连接两个并列谓语 replays 与 moves","祈使句 + and + 主句＝「如果……就……」；you studied 前省略了 which"],["主系表；不定式 to test 作状语","两个祈使句并列，主语 you 省略","祈使句；on another day 与 with only five hours 都作状语","noticeably 修饰比较级 more，表程度"],["both of which 引导非限制性定语从句；how much 引导宾语从句","and 连接并列谓语；what it said 是宾语从句"],["冒号后以祈使句作解释；not as 表对比否定","两个并列主语 + 比较级 far less than"]],
     guide: '一篇典型的「反常识」科普短文：先说大家怎么想，再用研究反驳，最后给可执行建议。四六级阅读里这类「study shows / research suggests」结构极常见。',
     vocab: [
       { w: 'cut', pos: 'v.', zh: '削减；削减（时间、开支）', ex: 'They cut the budget by a third.' },
@@ -1071,6 +1133,7 @@ var ARTICLES = [
       'The lesson for students is uncomfortable but clear. Being able to use the tools is no longer an advantage; it is the baseline. What stands out is the ability to explain why a result is wrong.'
     ],
     zh: ["每一代人都被告知，职业阶梯的第一级正在消失；而每一代人都会找到新的第一级。这次不同的是那级台阶的形状。入门级工作过去意味着简单的任务，这些任务能教会人判断力：起草、核对、总结、解决小问题。而这些恰恰是如今的软件能又快又便宜地完成的事。","于是公司招的初级员工更少，对招进来的人要求却更高。一个初级分析师被期待去监管一个工具，而不是产出初稿。这是更难的工作，也是更差的训练场。","风险不是大规模失业，而是人才梯队断裂。如果没人能在二十三岁学会判断，三十五岁就不会有资深管理者。有些公司已经意识到了。它们正在设立结构化的第一份工作：短期轮岗、密集反馈，以及每一份自动化产出都要有人复核。","对学生的启示令人不舒服，但很清楚。会用工具已经不再是优势，而是底线。真正出挑的，是能解释一个结果为什么错了的能力。"],
+    notes: [["被动语态 + that 宾语从句；one 代替 rung 避免重复","What 引导主语从句","used to do 表过去习惯；that 定语从句；冒号后是动名词列举","what 引导表语从句；precisely 表强调"],["therefore 表因果；the ones (that) they do hire 省略关系词，do 表强调","be expected to do；not to do 与前面形成对比","两个并列分句 + 比较级 harder / poorer"],["not A but B 对比结构","if 条件从句 + 主句将来时（主将从现）","现在完成时，承接上文","现在进行时表趋势；冒号后列举作同位语"],["主系表；but 连接两个并列形容词","动名词短语作主语；分号连接两个对比分句","What 引导主语从句；why 引导宾语从句"]],
     guide: '经济学人 Leaders 的典型写法：先破除一个常见说法（每代人都说入门岗位在消失），再指出这次的真正不同，最后给出判断和建议。注意作者如何在 180 词内完成「让步—转折—结论」。',
     vocab: [
       { w: 'rung', pos: 'n.', zh: '（梯子的）横档；阶层', ex: 'She is on the lowest rung of the ladder.' },
@@ -1104,6 +1167,7 @@ var ARTICLES = [
       'The politics are harder than the engineering. Quiet benefits everyone nearby, but costs are concentrated on a few. Still, a growing number of cities now publish noise budgets the way they publish air-quality data, and residents have started to ask why one street should carry more of it than another.'
     ],
     zh: ["在二十世纪的大部分时间里，吵闹的城市就是成功的城市。车流、工地和深夜酒吧都被看作生机的标志。直到过去二十年，规划者才开始把噪音当作污染，而不是氛围。","改变始于测量。便宜的传感器如今让市政委员会能逐街绘制声音地图，而地图常常出人意料。在欧洲某座城市，最吵的角落原来是一个公交站所在的十字路口——公交车每次要空转八分钟。重新设计时刻表后，大部分噪音消失了，一辆车都没少。","原来，安静很少是关于「无声」的。它是关于可预测性。一条持续嗡嗡响的路，比一条每九十秒就爆一次的，更容易让人住在旁边。居民用情绪的词来描述这种差别：他们不用再绷着了。","政治比工程更难。安静让附近每个人都受益，但成本却集中在少数人身上。尽管如此，越来越多的城市现在像公布空气质量数据一样公布噪音预算，居民也开始问：为什么这条街要承担更多噪音？"],
+    notes: [["时间状语前置 + 主系表","被动 be read as＝被解读为；三个并列主语","Only + 状语置于句首引起部分倒装 have planners begun；rather than 表对比"],["start with＝从……开始","allow sb to do；and 连接并列分句；street by street 作方式状语","turn out to be＝结果是；where 引导定语从句","过去分词 redesigned 作前置定语；without doing 表「没有……」"],["it turns out 作插入语；be about＝「关乎」","It 代指上句的 quiet；主系表","两个 that 定语从句 + 比较级 easier than；one 代替 road","冒号后作解释；in emotional terms＝用情绪化的说法"],["比较级 + than","but 连接转折分句；被动 be concentrated on","the way 引导方式状语从句；and 连接并列分句；why 宾语从句 + more than 比较"]],
     guide: '卫报长文的常见开头：一个反直觉的历史判断（噪音曾是繁荣的标志），然后落到具体城市的具体角落，最后回到公共政策。注意它如何用一个小案例（公交站）撑起一个观点。',
     vocab: [
       { w: 'atmosphere', pos: 'n.', zh: '氛围；（此处）环境基调', ex: 'The cafe has a relaxed atmosphere.' },
@@ -1137,6 +1201,7 @@ var ARTICLES = [
       'A more useful rule than «never eat packaged food» is to add rather than subtract. Keep the quick meal, and put a bowl of tomatoes or a bag of frozen vegetables beside it. The goal is not a perfect diet. It is a diet that still contains the things convenience tends to leave out.'
     ],
     zh: ["方便食品不是道德上的失败。它是对一个真实问题的解决方案：人们很忙，厨房很小，做饭要花掉许多家庭已经没有的时间。值得问的不是我们该不该吃它，而是它悄悄替换掉了什么。","当一餐是被「拼装」而不是被「烹饪」出来的时候，有两样东西往往消失了。第一是蔬菜。一份即食餐纸面上可以营养均衡，却几乎不含纤维。第二是多样性。家常菜会随季节、随什么便宜而变化；而一份包装餐，七月和十二月味道一样。","这两个问题单独一天看都不严重。它们是以月为单位显现的，而这恰恰是难以察觉的时间尺度。","比「永远别吃包装食品」更有用的规则是：做加法，而不是做减法。留着那顿快手餐，在旁边加一碗西红柿或一袋冷冻蔬菜。目标不是完美饮食。而是让饮食里仍然保留那些被方便食品省略掉的东西。"],
+    notes: [["否定主系表","冒号后三个并列分句；that 定语从句修饰 time","worth asking 作后置定语；not whether ... but what ... 两个从句并列作表语"],["tend to do；when 引导时间状语从句；rather than 连接两个过去分词","The first 与前句 Two things 呼应","被动 can be balanced；on paper＝纸面上；and 连接两个谓语","与 The first 呼应，结构对称","with 后接 what 从句；分号连接两个对比分句"],["Neither 表「两者都不」，谓语用单数","which 指代前面整句；that 定语从句修饰 timescale"],["比较级作定语；than 后为名词短语；不定式作表语；rather than 表对比","祈使句 + and + 祈使句＝「先做 A，再做 B」","否定主系表","that 定语从句；the things 后接省略关系词的定语从句"]],
     guide: 'NYT Well 的风格：先解除读者的道德压力（方便食品不是道德失败），再讲机制（它替换掉了什么），最后给一个「加法而非减法」的可执行建议。特别注意 add rather than subtract 这种对比表达。',
     vocab: [
       { w: 'household', pos: 'n.', zh: '家庭；一家人', ex: 'Most households own a car.' },
@@ -1170,6 +1235,7 @@ var ARTICLES = [
       'The hardest part is tolerating the middle stage, when you can read a menu but not a contract, and every conversation feels like an exam. Adults are used to being competent. Language learning asks them to be a beginner again, in public, for longer than is comfortable. Those who succeed are rarely the most talented; they are the ones who find that tolerable.'
     ],
     zh: ["「成年人学不了语言」这个观念，是教育领域最有用的迷思之一。它给每个人一个借口，却不给任何人方法。成年人确实失去了一些东西：不费力就吸收口音的能力，以及甘愿听起来很蠢好几个月的意愿。","他们得到的，通常被低估了。成年人知道怎么学习。他们会发现规律、记笔记、问出精准的问题。他们也有理由：一份工作、一个伴侣、一本想读原著的书。","实际的差别在方法，而不在天赋。孩子靠被包围来学；成年人靠系统来学。每天二十分钟，目标明确、反馈即时，胜过一节容易逃掉的每周课。","最难的，是忍受中间那个阶段：你能读菜单，却读不了合同；每一次对话都像一场考试。成年人习惯了胜任。而语言学习要求他们重新当一次初学者——在公共场合，时间比你舒服的长度更长。成功的人往往不是最有天赋的；他们是那些觉得这种状态可以忍受的人。"],
+    notes: [["that 引导同位语从句解释 idea；one of the + 最高级 + 复数名词","give sb sth 双宾语；no one 后省略谓语","do 表强调；冒号后两个并列名词短语作同位语"],["What 引导主语从句 + 被动语态","how to study 作宾语","情态动词 can 后接三个并列动词","冒号后列举；a book 后省略关系词的定语从句"],["主系表；in method, not talent 表对比","by doing 表方式；分号连接两个对比分句","主语 + with 插入语；that 定语从句修饰 class"],["动名词作表语；when 引导非限制性定语从句","be used to doing＝习惯于","ask sb to do；for longer than is comfortable 是比较结构","Those who ... ; the ones who ... 对称结构，分号连接对比"]],
     guide: '卫报式长文的一贯写法：先用一句话把一个流行观念「拆掉」（myth），再逐层给证据，最后落在情绪层面（成年人怕丢脸）。注意 myth / underestimate / tolerate 这组词的咬合。',
     vocab: [
       { w: 'myth', pos: 'n.', zh: '（流行的）错误观念；神话', ex: 'It is a myth that we use 10% of the brain.' },
@@ -1203,6 +1269,7 @@ var ARTICLES = [
       'The risk is that the office becomes a privilege. Those who can use it casually gain the informal knowledge that never appears in a document. Those who cannot may be competent, productive and still invisible. How firms handle that gap will matter more than how many days they demand.'
     ],
     zh: ["三年来，关于远程办公的争论被框定为自由与控制之间的较量。这个框架已经过时了。多数公司现在接受：总有一些工作会在家里完成；而真正有意思的问题是——办公室是用来做什么的。","正在浮现的答案是：做那些远程做起来很别扭的事。带新人、化解冲突、启动一个还没有计划的项目。这些事在当下要花更多时间，但之后省下的要多得多。","于是就出现了现代办公生活的奇怪图景。周一周五楼里更空，中间几天更挤。工位共享。会议室更大，走廊更宽——因为目的不是挨着坐，而是能碰上人。","风险在于，办公室会变成一种特权。能随意使用办公室的人，会得到那些从不出现在文档里的非正式知识。不能的人，可能很能干、很高产，却始终「看不见」。公司如何处理这个差距，会比它们要求到岗多少天更重要。"],
+    notes: [["被动 be framed as＝被框定为；between A and B","现在完成时；age badly＝（观念）过时了","accept that 宾语从句；and 连接并列分句；what 表语从句"],["主系表；冒号后是省略句；that 定语从句","三个动名词短语并列的省略句；that 定语从句","and 连接并列谓语；时间对比 in the moment / later"],["Hence + 名词，省略谓语，表「于是有了……」","比较级 emptier / busier 对比","被动语态短句，客观陈述","because 原因状语从句；不定式作表语；rather than 对比"],["that 引导表语从句","Those who ... 作主语；that 定语从句修饰 knowledge","Those who cannot 承前省略 use it；may be + 三个并列形容词","How 引导主语从句；more than 后接 how 从句，构成比较"]],
     guide: '经济学人式论证：先说旧争论（自由 vs 控制）已经过时，再给新问题（办公室存在的理由），然后用具体现象支撑，最后指出一个被忽略的公平问题。',
     vocab: [
       { w: 'frame', pos: 'v.', zh: '把……框定为；构建（说法）', ex: 'The debate was framed as a choice.' },
@@ -1500,6 +1567,54 @@ var READ_SOURCES = [
   }
 
   /* ================= 状态 ================= */
+  /* ================= 安全：输入与存档净化 =================
+     本地存档（localStorage）可能被其它程序、旧版本或人为编辑写脏，
+     所有读入的数据都要过一遍范围和长度校验，避免 NaN 扩散、超长字符串撑爆界面。
+     输出侧另有一道 esc()（HTML 转义），两道一起构成 XSS 防护。 */
+  function clampNum(v, lo, hi, def) {
+    var x = typeof v === 'number' ? v : parseFloat(v);
+    if (!isFinite(x)) return def;
+    return x < lo ? lo : (x > hi ? hi : x);
+  }
+  function safeStr(v, max) {
+    return String(v === null || v === undefined ? '' : v)
+      .replace(/[\u0000-\u001f\u007f]/g, '')
+      .slice(0, max || 60);
+  }
+  function safeUrl(u) {
+    u = String(u || '');
+    return /^https:\/\//i.test(u) ? u : '#';
+  }
+  var MEAL_KEYS = ['breakfast', 'lunch', 'dinner', 'snack'];
+  var PLAN_IDS = ['d1', 'd2', 'd3'];
+  function safeMeal(v) { return MEAL_KEYS.indexOf(v) >= 0 ? v : 'snack'; }
+  function safePlanId(v) { return PLAN_IDS.indexOf(v) >= 0 ? v : null; }
+  function safeDateKey(v) { v = String(v || ''); return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null; }
+  function safeMonth(v) { v = String(v || ''); return /^\d{4}-\d{2}$/.test(v) ? v : null; }
+  function safePer(per) {
+    per = (per && typeof per === 'object') ? per : {};
+    return {
+      kcal: clampNum(per.kcal, 0, 950, 0),
+      p: clampNum(per.p, 0, 100, 0), f: clampNum(per.f, 0, 100, 0),
+      c: clampNum(per.c, 0, 100, 0), fib: clampNum(per.fib, 0, 100, 0),
+      alc: clampNum(per.alc, 0, 100, 0)
+    };
+  }
+  function safeLogEntry(l, i) {
+    if (!l || typeof l !== 'object') return null;
+    var g = clampNum(l.g, 0.5, 3000, 0);
+    if (!(g > 0)) return null;
+    return {
+      uid: safeStr(l.uid, 24) || ('u' + i + '_' + Date.now().toString(36)),
+      src: safeStr(l.src, 40),
+      name: safeStr(l.name, 60) || '（未命名）',
+      cat: safeStr(l.cat, 12),
+      g: Math.round(g * 10) / 10,
+      meal: safeMeal(l.meal),
+      per: safePer(l.per)
+    };
+  }
+
   function defaultState() {
     return {
       date: todayStr(),
@@ -1512,6 +1627,7 @@ var READ_SOURCES = [
       freq: {},
       planDay: null,
       quote: { date: null, shift: 0 },
+      pubMode: 'both',
       train: { history: [], checks: {}, calendar: {}, done: {}, selDate: null, viewMonth: null }
     };
   }
@@ -1519,41 +1635,99 @@ var READ_SOURCES = [
     var d = defaultState();
     try {
       var raw = localStorage.getItem(LS);
-      if (!raw) return d;
+      if (!raw || raw.length > 2e6) return d;      // 超大存档直接忽略，避免卡死
       var s = JSON.parse(raw);
       if (!s || typeof s !== 'object') return d;
       var m = d;
-      m.date = s.date || d.date;
-      m.meal = s.meal || d.meal;
-      m.theme = s.theme || '';
-      m.target = (typeof s.target === 'number' && s.target > 0) ? s.target : null;
-      m.logs = Array.isArray(s.logs) ? s.logs.filter(function (l) { return l && l.per && l.g > 0; }) : [];
-      m.custom = Array.isArray(s.custom) ? s.custom : [];
-      m.freq = (s.freq && typeof s.freq === 'object') ? s.freq : {};
-      m.planDay = (typeof s.planDay === 'number') ? s.planDay : null;
-      if (s.quote && typeof s.quote === 'object') m.quote = { date: s.quote.date || null, shift: +s.quote.shift || 0 };
+
+      m.date = safeDateKey(s.date) || d.date;
+      m.meal = safeMeal(s.meal);
+      m.theme = (s.theme === 'dark' || s.theme === 'light') ? s.theme : '';
+      m.target = (typeof s.target === 'number') ? clampNum(s.target, 800, 5000, null) : null;
+      if (m.target === null) m.target = null;
+
+      // 记录：条数与每条字段都做范围校验
+      m.logs = (Array.isArray(s.logs) ? s.logs : []).slice(-400).map(safeLogEntry).filter(Boolean);
+
+      // 自定义食物：名称去控制字符并限长，数值限范围
+      m.custom = (Array.isArray(s.custom) ? s.custom : []).slice(0, 200).map(function (c, i) {
+        if (!c || typeof c !== 'object') return null;
+        var name = safeStr(c.name, 40);
+        if (!name) return null;
+        return {
+          id: safeStr(c.id, 24) || ('c' + i),
+          name: name,
+          kcal: clampNum(c.kcal, 0, 900, 0),
+          p: clampNum(c.p, 0, 100, 0), f: clampNum(c.f, 0, 100, 0), c: clampNum(c.c, 0, 100, 0)
+        };
+      }).filter(Boolean);
+
+      // 常用频次：只保留数字，键数封顶
+      var freq = {};
+      var fkeys = Object.keys(s.freq && typeof s.freq === 'object' ? s.freq : {}).slice(0, 400);
+      fkeys.forEach(function (k) {
+        var v = clampNum(s.freq[k], 0, 9999, 0);
+        if (v > 0) freq[safeStr(k, 40)] = v;
+      });
+      m.freq = freq;
+
+      m.planDay = (typeof s.planDay === 'number') ? clampNum(s.planDay, 0, 6, null) : null;
+      m.pubMode = (s.pubMode === 'en' || s.pubMode === 'zh') ? s.pubMode : 'both';
+      if (s.quote && typeof s.quote === 'object') {
+        m.quote = { date: safeDateKey(s.quote.date), shift: clampNum(s.quote.shift, 0, 200, 0) };
+      }
+
       if (s.train && typeof s.train === 'object') {
+        var tr = s.train;
+        var cal = {}, done = {}, checks = {};
+        var limit = 400;
+        Object.keys(cal && typeof tr.calendar === 'object' ? tr.calendar : {}).forEach(function (k) {
+          if (limit-- <= 0) return;
+          var dk = safeDateKey(k), pid = safePlanId(tr.calendar[k]);
+          if (dk && pid) cal[dk] = pid;
+        });
+        limit = 400;
+        Object.keys(typeof tr.done === 'object' && tr.done ? tr.done : {}).forEach(function (k) {
+          if (limit-- <= 0) return;
+          var dk = safeDateKey(k);
+          if (dk && tr.done[k]) done[dk] = true;
+        });
+        limit = 400;
+        Object.keys(typeof tr.checks === 'object' && tr.checks ? tr.checks : {}).forEach(function (k) {
+          if (limit-- <= 0) return;
+          var dk = safeDateKey(k);
+          if (!dk || !Array.isArray(tr.checks[k])) return;
+          checks[dk] = tr.checks[k].slice(0, 40).map(function (b) { return !!b; });
+        });
+        var hist = (Array.isArray(tr.history) ? tr.history : []).slice(-100).map(function (h) {
+          if (!h || typeof h !== 'object') return null;
+          var dk = safeDateKey(h.date), pid = safePlanId(h.day);
+          if (!dk || !pid) return null;
+          return { date: dk, day: pid, ts: clampNum(h.ts, 0, 4e12, 0), done: clampNum(h.done, 0, 100, 0), total: clampNum(h.total, 0, 100, 0) };
+        }).filter(Boolean);
         m.train = {
-          history: Array.isArray(s.train.history) ? s.train.history : [],
-          checks: (s.train.checks && typeof s.train.checks === 'object') ? s.train.checks : {},
-          calendar: (s.train.calendar && typeof s.train.calendar === 'object') ? s.train.calendar : {},
-          done: (s.train.done && typeof s.train.done === 'object') ? s.train.done : {},
-          selDate: s.train.selDate || null,
-          viewMonth: s.train.viewMonth || null
+          history: hist, checks: checks, calendar: cal, done: done,
+          selDate: safeDateKey(tr.selDate),
+          viewMonth: safeMonth(tr.viewMonth)
         };
       }
-      if (s.profile) {
+
+      if (s.profile && typeof s.profile === 'object') {
+        var pal = clampNum(s.profile.pal, 1.2, 2.4, d.profile.pal);
         m.profile = {
           sex: s.profile.sex === 'f' ? 'f' : 'm',
-          age: +s.profile.age || d.profile.age,
-          h: +s.profile.h || d.profile.h,
-          w: +s.profile.w || d.profile.w,
-          goalW: s.profile.goalW ? +s.profile.goalW : null,
-          pal: +s.profile.pal || d.profile.pal
+          age: clampNum(s.profile.age, 3, 100, d.profile.age),
+          h: clampNum(s.profile.h, 80, 230, d.profile.h),
+          w: clampNum(s.profile.w, 20, 250, d.profile.w),
+          goalW: (typeof s.profile.goalW === 'number' && isFinite(s.profile.goalW)) ? clampNum(s.profile.goalW, 30, 250, null) : null,
+          pal: pal
         };
       }
+
       if (m.date !== todayStr()) {
         m.logs = [];
+        m.custom = m.custom;
+        m.train.checks = {};
         m.date = todayStr();
         m.newDay = true;
       }
@@ -1567,7 +1741,14 @@ var READ_SOURCES = [
   var catFilter = '';
 
   function save() {
-    try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) { /* 隐私模式等 */ }
+    try {
+      var json = JSON.stringify(state);
+      while (json.length > 900000 && state.logs.length > 0) {
+        state.logs.shift();
+        json = JSON.stringify(state);
+      }
+      localStorage.setItem(LS, json);
+    } catch (e) { /* 隐私模式 / 配额不足，忽略 */ }
   }
 
   /* ================= 代谢计算 =================
@@ -1721,7 +1902,7 @@ var READ_SOURCES = [
       return '<button type="button" class="rrow" data-id="' + f.id + '" aria-selected="' + (f.id === selId) + '">' +
         thumb(iconOf(f), f.cat, 'md') +
         '<span class="rn"><b>' + esc(f.name) + '</b><em>' + esc(f.en) + '</em></span>' +
-        '<span class="tag" style="color:' + (CAT_COLOR[f.cat] || '#64748b') + ';border-color:' + (CAT_COLOR[f.cat] || '#64748b') + '33">' + f.cat + '</span>' +
+        '<span class="tag" style="color:' + (CAT_COLOR[f.cat] || '#64748b') + ';border-color:' + (CAT_COLOR[f.cat] || '#64748b') + '33">' + esc(f.cat) + '</span>' +
         '<span class="rk">' + fmt(f.kcal) + '<em>kcal/100g</em></span>' +
         '</button>';
     }).join('');
@@ -1803,11 +1984,16 @@ var READ_SOURCES = [
   }
 
   function addFood(food, grams, meal) {
+    grams = clampNum(grams, 0.5, 3000, 0);
+    if (!(grams > 0)) return;
     var uid = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     state.logs.push({
-      uid: uid, src: food.id, name: food.name, cat: food.cat, g: Math.round(grams * 10) / 10,
-      meal: meal, per: { kcal: food.kcal, p: food.p, f: food.f, c: food.c, fib: food.fib, alc: food.alc }
+      uid: uid, src: safeStr(food.id, 40), name: safeStr(food.name, 60), cat: safeStr(food.cat, 12),
+      g: Math.round(grams * 10) / 10, meal: safeMeal(meal), per: safePer({
+        kcal: food.kcal, p: food.p, f: food.f, c: food.c, fib: food.fib, alc: food.alc
+      })
     });
+    if (state.logs.length > 400) state.logs.splice(0, state.logs.length - 400);
     state.freq[food.id] = (state.freq[food.id] || 0) + 1;
     save();
     renderLog();
@@ -2644,13 +2830,13 @@ var READ_SOURCES = [
     return out;
   }
   // 中英句数不一致时，把多出来的并到最后一句，保证一一对应
-  function pairSents(en, zh) {
-    var e = splitEnSents(en), z = splitZhSents(zh);
+  function pairSents(en, zh, notes) {
+    var e = splitEnSents(en), z = splitZhSents(zh), nt = notes || [];
     var n = Math.max(e.length, z.length, 1);
     var out = [];
     for (var i = 0; i < n; i++) {
-      if (i === n - 1) out.push([e.slice(i).join(' '), z.slice(i).join('')]);
-      else out.push([e[i] || '', z[i] || '']);
+      if (i === n - 1) out.push([e.slice(i).join(' '), z.slice(i).join(''), nt.slice(i).join('；')]);
+      else out.push([e[i] || '', z[i] || '', nt[i] || '']);
     }
     return out;
   }
@@ -2674,10 +2860,11 @@ var READ_SOURCES = [
           '<div class="senthint">点任意一句英文，就会展开这句的中文参考译文；再点一次收起。</div>' +
           (art.zh ? '<button type="button" class="zhshow" data-all="1">全部展开译文</button>' : '') +
           art.body.map(function (para, pi) {
-            var prs = pairSents(para, (art.zh || [])[pi] || '');
+            var prs = pairSents(para, (art.zh || [])[pi] || '', (art.notes || [])[pi] || []);
             return '<div class="para">' + prs.map(function (pr) {
               return '<button type="button" class="sl">' + esc(pr[0]) + '</button>' +
-                '<div class="slzh" hidden>' + esc(pr[1]) + '</div>';
+                '<div class="slzh" hidden>' + esc(pr[1]) +
+                  (pr[2] ? '<span class="slgram">结构：' + esc(pr[2]) + '</span>' : '') + '</div>';
             }).join('') + '</div>';
           }).join('') +
           '<h4 class="arth4">核心词</h4>' +
@@ -2734,12 +2921,14 @@ var READ_SOURCES = [
     });
 
     $('#plinks').innerHTML = PERIODICAL_LINKS.map(function (l) {
-      return '<div class="plink"><a href="' + l.url + '" target="_blank" rel="noopener">' + esc(l.name) + '</a><span>' + esc(l.note) + '</span></div>';
+      return '<div class="plink"><a href="' + safeUrl(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.name) + '</a><span>' + esc(l.note) + '</span></div>';
     }).join('');
 
     $('#plinks2').innerHTML = (typeof READ_SOURCES !== 'undefined' ? READ_SOURCES : []).map(function (l) {
-      return '<div class="plink"><a href="' + l.url + '" target="_blank" rel="noopener">' + esc(l.name) + '</a><span>' + esc(l.note) + '</span></div>';
+      return '<div class="plink"><a href="' + safeUrl(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.name) + '</a><span>' + esc(l.note) + '</span></div>';
     }).join('');
+
+    applyArtMode();
 
     $('#transList').innerHTML = TRANS.map(function (t) {
       return '<details class="tr">' +
@@ -2763,6 +2952,13 @@ var READ_SOURCES = [
     });
   }
 
+  function applyArtMode() {
+    var m = state.pubMode || 'both';
+    var box = $('#artList');
+    if (box) box.dataset.mode = m;
+    $$('#artModeSeg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.m === m)); });
+  }
+
   function setPubView(v) {
     PUB_VIEW = v;
     $$('#pubSeg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.pv === v)); });
@@ -2774,6 +2970,9 @@ var READ_SOURCES = [
   function setTrainView(v) {
     $$('#pubSeg button').forEach(function (b) {
       b.onclick = function () { setPubView(b.dataset.pv); };
+    });
+    $$('#artModeSeg button').forEach(function (b) {
+      b.onclick = function () { state.pubMode = b.dataset.m; save(); applyArtMode(); };
     });
     $$('#trainViewSeg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === v)); });
     $('#trainPlanView').hidden = v !== 'plan';
@@ -3034,12 +3233,22 @@ var READ_SOURCES = [
     var csv = '\ufeff' + rows.map(function (r) {
       return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
     }).join('\r\n');
-    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = '热量记录_' + state.date + '.csv';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    var name = '热量记录_' + state.date + '.csv';
+    try {
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) {
+      // 兜底：内容安全策略或浏览器限制 blob: 时改用 data: 直接下载
+      var a2 = document.createElement('a');
+      a2.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+      a2.download = name;
+      document.body.appendChild(a2); a2.click(); document.body.removeChild(a2);
+    }
     toast('已导出 CSV');
   }
 
@@ -3136,17 +3345,17 @@ var READ_SOURCES = [
     $('#customForm').onsubmit = function (e) {
       e.preventDefault();
       var f = e.target;
-      var name = (f.name.value || '').trim();
-      var kcal = +f.kcal.value;
-      if (!name || !(kcal >= 0)) { toast('请填写名称和热量'); return; }
+      var name = safeStr(f.name.value, 40).trim();
+      var kcal = clampNum(f.kcal.value, 0, 900, -1);
+      if (!name || kcal < 0) { toast('请填写名称和热量'); return; }
       var c = {
         id: 'c' + Date.now().toString(36),
         name: name, kcal: kcal,
-        p: Math.max(0, +f.p.value || 0),
-        f: Math.max(0, +f.f.value || 0),
-        c: Math.max(0, +f.c.value || 0)
+        p: clampNum(f.p.value, 0, 100, 0),
+        f: clampNum(f.f.value, 0, 100, 0),
+        c: clampNum(f.c.value, 0, 100, 0)
       };
-      state.custom.push(c);
+      if (state.custom.length >= 200) state.custom.shift();
       save();
       f.reset();
       selId = c.id; selG = 100;

@@ -2,7 +2,7 @@
    整站就一个 HTML（数据、图标、样式全内联），缓存策略很简单：
    安装时逐个预缓存外壳（allSettled，个别文件失败不影响整体），
    之后 cache-first + 后台更新，断网也能打开。 */
-const CACHE = 'calorielens-5383340e37';
+const CACHE = 'calorielens-3d8ba06627';
 const ASSETS = [
   './',
   './index.html',
@@ -32,15 +32,23 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  // 只处理本源的 http(s) GET；其它一律放行不缓存
+  if (req.method !== 'GET') return;
+  if (url.origin !== location.origin) return;
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+  if (req.headers.has('range')) return;
 
   // 页面导航：优先网络（拿新版本），失败回落到缓存
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
       try {
         const res = await fetch(req);
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+        // 只缓存本源的正常 200 响应
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+        }
         return res;
       } catch (err) {
         const hit = await caches.match('./index.html');
@@ -56,8 +64,10 @@ self.addEventListener('fetch', (e) => {
     if (hit) return hit;
     try {
       const res = await fetch(req);
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+      if (res && res.status === 200 && res.type === 'basic') {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+      }
       return res;
     } catch (err) {
       return Response.error();
