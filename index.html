@@ -604,8 +604,62 @@ button,.chip,.rrow,.mealseg button,.addbtn,.exrow,.lrow,.libcard,.ttile,.plink{t
   --btn-line:#128a3e;
 }
 
+/* 拟物胶囊的局部变量块（:root 的默认值补一份同名属性，供按钮风格预览使用） */
+[data-btn="ios"]{
+  --hl:inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(15,23,42,.05);
+  --press:inset 0 2px 4px rgba(15,23,42,.18), inset 0 0 0 1px rgba(15,23,42,.06);
+  --edge:0 1px 1px rgba(15,23,42,.04), 0 2px 6px -2px rgba(15,23,42,.14);
+  --edge-up:0 1px 2px rgba(15,23,42,.07), 0 8px 18px -8px rgba(15,23,42,.32);
+  --ring:0 0 0 3px rgba(34,197,94,.30);
+  --btn-line:#0f7a37;
+  --b1-bg:linear-gradient(180deg,#37d47e 0%,#16a34a 52%,#128a3e 100%);
+  --b1-color:#fff;
+  --b1-border:1px solid var(--btn-line);
+  --b1-shadow:var(--hl),0 1px 1px rgba(15,23,42,.08),0 6px 14px -8px rgba(22,163,74,.85),0 12px 26px -16px rgba(22,163,74,.75);
+  --b1-active-shadow:var(--press);
+  --b1-active-transform:translateY(1px) scale(.99);
+  --b1-active-filter:brightness(.96);
+  --b1-text-shadow:0 1px 0 rgba(0,0,0,.14);
+  --b1-radius:999px;
+  --b2-bg:linear-gradient(180deg,var(--card),var(--soft));
+  --b2-border:1px solid var(--line);
+  --b2-shadow:var(--hl),var(--edge);
+  --b2-active-shadow:var(--press);
+  --b2-active-transform:translateY(1px);
+  --b2-radius:10px;
+  --bc-bg:linear-gradient(180deg,var(--card),var(--soft));
+  --bc-border:1px solid var(--line);
+  --bc-shadow:var(--hl),0 1px 2px rgba(15,23,42,.05);
+  --bc-radius:999px;
+  --bc-on-bg:linear-gradient(180deg,#37d47e,#16a34a 55%,#128a3e);
+  --bc-on-color:#fff;
+  --bc-on-border:1px solid var(--btn-line);
+  --bc-on-shadow:var(--hl),0 4px 10px -6px rgba(22,163,74,.9);
+  --bs-track-bg:var(--line);
+  --bs-track-border:1px solid transparent;
+  --bs-track-shadow:inset 0 1px 2px rgba(15,23,42,.07);
+  --bs-radius:999px;
+  --bs-on-bg:linear-gradient(180deg,var(--card),var(--soft));
+  --bs-on-color:var(--ink);
+  --bs-on-border:1px solid var(--line);
+  --bs-on-shadow:var(--hl),0 3px 8px -4px rgba(15,23,42,.22);
+  --bt-track-bg:var(--line);
+  --bt-track-border:1px solid transparent;
+  --bt-track-shadow:inset 0 1px 2px rgba(15,23,42,.06);
+  --bt-on-bg:linear-gradient(180deg,var(--card),var(--soft));
+  --bt-on-color:var(--brand);
+  --bt-on-shadow:var(--hl),0 4px 10px -6px rgba(15,23,42,.28);
+}
+[data-theme="dark"] [data-btn="ios"]{
+  --hl:inset 0 1px 0 rgba(255,255,255,.08), inset 0 -1px 0 rgba(0,0,0,.45);
+  --press:inset 0 2px 5px rgba(0,0,0,.6), inset 0 0 0 1px rgba(0,0,0,.4);
+  --edge:0 1px 1px rgba(0,0,0,.4), 0 2px 7px -2px rgba(0,0,0,.65);
+  --edge-up:0 1px 2px rgba(0,0,0,.5), 0 10px 22px -10px rgba(0,0,0,.85);
+  --btn-line:#128a3e;
+}
+
 /* ---------- Material 3（Google） ---------- */
-:root[data-btn="material"]{
+[data-btn="material"]{
   --hl:0 0 #0000; --press:0 0 #0000; --edge:0 0 #0000; --edge-up:0 0 #0000;
   --ring:0 0 0 3px rgba(34,197,94,.34);
   --b1-bg:#0f7a37; --b1-border:1px solid transparent; --b1-shadow:none;
@@ -623,7 +677,7 @@ button,.chip,.rrow,.mealseg button,.addbtn,.exrow,.lrow,.libcard,.ttile,.plink{t
   --bt-on-bg:var(--brand-soft); --bt-on-color:var(--brand); --bt-on-shadow:none;
 }
 /* ---------- Bootstrap 5 ---------- */
-:root[data-btn="bootstrap"]{
+[data-btn="bootstrap"]{
   --hl:0 0 #0000; --press:inset 0 3px 5px rgba(0,0,0,.125);
   --edge:0 1px 2px rgba(0,0,0,.06); --edge-up:0 2px 4px rgba(0,0,0,.12);
   --ring:0 0 0 .25rem rgba(25,135,84,.5); --btn-line:#198754;
@@ -646,7 +700,7 @@ button,.chip,.rrow,.mealseg button,.addbtn,.exrow,.lrow,.libcard,.ttile,.plink{t
   --bt-on-bg:var(--card); --bt-on-color:var(--ink); --bt-on-shadow:0 1px 2px rgba(0,0,0,.08);
 }
 /* ---------- Neo-brutalism ---------- */
-:root[data-btn="brutal"]{
+[data-btn="brutal"]{
   --hl:0 0 #0000; --press:0 0 #0000; --edge:0 0 #0000; --edge-up:0 0 #0000;
   --ring:0 0 0 3px rgba(15,23,42,.35);
   --b1-bg:#16a34a; --b1-border:2px solid var(--ink); --b1-shadow:3px 3px 0 var(--ink);
@@ -663,7 +717,7 @@ button,.chip,.rrow,.mealseg button,.addbtn,.exrow,.lrow,.libcard,.ttile,.plink{t
   --bt-on-bg:#fde047; --bt-on-color:var(--ink); --bt-on-shadow:none;
 }
 /* ---------- Fluent 2（微软） ---------- */
-:root[data-btn="fluent"]{
+[data-btn="fluent"]{
   --hl:0 0 #0000; --press:inset 0 1px 2px rgba(0,0,0,.22);
   --edge:0 1px 2px rgba(0,0,0,.10); --edge-up:0 2px 4px rgba(0,0,0,.14);
   --ring:0 0 0 2px var(--brand);
@@ -683,7 +737,7 @@ button,.chip,.rrow,.mealseg button,.addbtn,.exrow,.lrow,.libcard,.ttile,.plink{t
   --bt-on-bg:var(--brand-soft); --bt-on-color:var(--brand); --bt-on-shadow:none;
 }
 /* ---------- 软胶 Clay ---------- */
-:root[data-btn="clay"]{
+[data-btn="clay"]{
   --hl:0 0 #0000;
   --press:inset 3px 3px 6px rgba(15,23,42,.18), inset -3px -3px 6px rgba(255,255,255,.5);
   --edge:0 0 #0000; --edge-up:0 0 #0000;
@@ -806,6 +860,17 @@ button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none;transform:none;fi
   button:active,.exrow:active,.lrow:active,.libcard:active,.wcue:active,.sl:active{background:var(--brand-soft)}
 }
 
+/* ---- 按钮风格弹层 ---- */
+.modal{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.45);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.modalCard{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.5)}
+.modalHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.modalHead b{font-size:16px}
+.bsFan{display:flex;gap:6px;align-items:center;margin-top:6px}
+.bsFan .addbtn{margin:0;padding:5px 10px;font-size:11px;width:auto;line-height:1.4;display:inline-flex;align-items:center}
+.bsFan .iconbtn{width:auto;padding:0 8px;height:26px;font-size:11px;display:inline-flex;align-items:center}
+.bsOpt{cursor:pointer}
+.bsOpt:active{transform:translateY(1px)}
 /* ---- 按钮风格选择器 ---- */
 .bsPrev{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--soft);margin-bottom:12px}
 .bsPrev .addbtn{margin-left:0;padding:9px 16px;font-size:13px}
@@ -853,6 +918,7 @@ button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none;transform:none;fi
       <button role="tab" data-tab="read" aria-selected="false">外刊</button>
       <button role="tab" data-tab="about" aria-selected="false">数据来源</button>
     </nav>
+    <button class="iconbtn" id="styleBtn" title="切换按钮风格" aria-label="切换按钮风格">◈</button>
     <button class="iconbtn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">◐</button>
   </div>
 </header>
@@ -1155,6 +1221,15 @@ button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none;transform:none;fi
     </p>
   </section>
 
+</div>
+<div class="modal" id="styleModal" hidden role="dialog" aria-modal="true" aria-label="按钮风格">
+  <div class="modalCard">
+    <div class="modalHead"><b>按钮风格</b>
+      <button type="button" class="iconbtn" id="styleClose" aria-label="关闭">×</button>
+    </div>
+    <div class="bsOpts" id="styleList"></div>
+    <p class="note">点一个立即生效，会自动记住。以后点右上角的 ◈ 随时再换。</p>
+  </div>
 </div>
 <div id="toast" aria-live="polite"></div>
 
@@ -1817,7 +1892,7 @@ var READ_SOURCES = [
   var P_REF = [10, 20], F_REF = [15, 30], C_REF = [55, 75];
   var SPLIT = { p: 15, f: 30, c: 55 };
   var LS = 'calorielens.v1';
-  var BUILD_STAMP = '2026-12-16 20:43';      // 构建时注入，用于确认是不是最新版
+  var BUILD_STAMP = '2026-12-16 20:54';      // 构建时注入，用于确认是不是最新版
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -2041,7 +2116,8 @@ var READ_SOURCES = [
       planDay: null,
       quote: { date: null, shift: 0 },
       pubMode: 'both',
-      btnStyle: 'ios',
+      btnStyle: 'brutal',        // 默认：Neo-brutalism（第 4 个风格）
+      btnStyleChosen: false,
       train: { history: [], checks: {}, calendar: {}, done: {}, extra: {}, warm: {}, str: {}, selDate: null, viewMonth: null },
       planEdit: {},
       daily: {},        // 每天的热量汇总（跨天保留，用于周复盘与理论对比）
@@ -2170,7 +2246,9 @@ var READ_SOURCES = [
         }).filter(Boolean);
       });
       m.pubMode = (s.pubMode === 'en' || s.pubMode === 'zh') ? s.pubMode : 'both';
-      m.btnStyle = (['ios', 'material', 'bootstrap', 'brutal', 'fluent', 'clay'].indexOf(s.btnStyle) >= 0) ? s.btnStyle : 'ios';
+      var validBtn = ['ios', 'material', 'bootstrap', 'brutal', 'fluent', 'clay'];
+      m.btnStyleChosen = !!s.btnStyleChosen;
+      m.btnStyle = (m.btnStyleChosen && validBtn.indexOf(s.btnStyle) >= 0) ? s.btnStyle : 'brutal';
       if (s.quote && typeof s.quote === 'object') {
         m.quote = { date: safeDateKey(s.quote.date), shift: clampNum(s.quote.shift, 0, 200, 0) };
       }
@@ -3941,10 +4019,51 @@ var READ_SOURCES = [
     { id: 'ios', name: '拟物胶囊', desc: '渐变 + 顶部高光 + 按下内凹，像实体按键' },
     { id: 'material', name: 'Material 3', desc: 'Google：无阴影、药丸圆角、柔和填充' },
     { id: 'bootstrap', name: 'Bootstrap 5', desc: '实心色 + 6px 圆角 + 按下内阴影' },
-    { id: 'brutal', name: 'Neo-brutalism', desc: '粗描边 + 硬投影 + 按下位移，很"海报"' },
+    { id: 'brutal', name: 'Neo-brutalism（默认）', desc: '粗描边 + 硬投影 + 按下位移，很"海报"' },
     { id: 'fluent', name: 'Fluent 2', desc: '微软：薄描边 + 4px 圆角 + 轻阴影' },
     { id: 'clay', name: '软胶 Clay', desc: '内凹高光 + 大圆角，像捏出来的' }
   ];
+  function styleOptionHTML(x, cur) {
+    return '<div class="bsOpt" role="button" tabindex="0" data-bs="' + x.id + '" aria-pressed="' + (x.id === cur) + '">' +
+      '<b>' + x.name + '</b><span>' + x.desc + '</span>' +
+      '<span class="bsFan" data-btn="' + x.id + '" aria-hidden="true">' +
+        '<span class="addbtn">主按钮</span><span class="iconbtn">次按钮</span>' +
+      '</span></div>';
+  }
+
+  function bindStyleOpts(scope) {
+    $$(scope + ' .bsOpt').forEach(function (b) {
+      b.onclick = function () {
+        setBtnStyle(b.dataset.bs);
+        renderStyleList();
+        renderBtnStyle();
+      };
+      b.onkeydown = function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); }
+      };
+    });
+  }
+
+  function renderStyleList() {
+    var box = $('#styleList');
+    if (!box) return;
+    var cur = state.btnStyle || 'brutal';
+    box.innerHTML = BTN_STYLES.map(function (x) { return styleOptionHTML(x, cur); }).join('');
+    bindStyleOpts('#styleList');
+  }
+
+  function openStyleModal() {
+    var m = $('#styleModal');
+    if (!m) return;
+    renderStyleList();
+    m.hidden = false;
+  }
+
+  function closeStyleModal() {
+    var m = $('#styleModal');
+    if (m) m.hidden = true;
+  }
+
   function applyBtnStyle() {
     document.documentElement.setAttribute('data-btn', state.btnStyle || 'ios');
   }
@@ -3954,15 +4073,17 @@ var READ_SOURCES = [
   }
   function setBtnStyle(v) {
     state.btnStyle = v;
+    state.btnStyleChosen = true;
     save();
     applyBtnStyle();
     renderBtnStyle();
+    if ($('#styleList')) renderStyleList();
     toast('按钮风格：' + btnStyleName(v));
   }
   function renderBtnStyle() {
     var box = $('#btnStyleBody');
     if (!box) return;
-    var cur = state.btnStyle || 'ios';
+    var cur = state.btnStyle || 'brutal';
     var meta = $('#btnStyleMeta');
     if (meta) meta.textContent = btnStyleName(cur);
     box.innerHTML =
@@ -3972,10 +4093,7 @@ var READ_SOURCES = [
         '<button type="button" class="chip" aria-pressed="true" tabindex="-1">已选胶囊</button>' +
         '<button type="button" class="chip" aria-pressed="false" tabindex="-1">未选胶囊</button>' +
       '</div>' +
-      '<div class="bsOpts">' + BTN_STYLES.map(function (x) {
-        return '<button type="button" class="bsOpt" data-bs="' + x.id + '" aria-pressed="' + (x.id === cur) + '">' +
-          '<b>' + x.name + '</b><span>' + x.desc + '</span></button>';
-      }).join('') + '</div>' +
+      '<div class="bsOpts">' + BTN_STYLES.map(function (x) { return styleOptionHTML(x, cur); }).join('') + '</div>' +
       '<div class="bsTags">' +
         '<a href="https://github.com/argyleink/open-props" target="_blank" rel="noopener noreferrer">Open Props</a>' +
         '<a href="https://github.com/material-components/material-web" target="_blank" rel="noopener noreferrer">Material Web</a>' +
@@ -3983,9 +4101,7 @@ var READ_SOURCES = [
         '<a href="https://github.com/microsoft/fluentui" target="_blank" rel="noopener noreferrer">Fluent UI</a>' +
         '<a href="https://github.com/ekmas/neobrutalism-components" target="_blank" rel="noopener noreferrer">Neo-brutalism</a>' +
       '</div>';
-    $$('#btnStyleBody .bsOpt').forEach(function (b) {
-      b.onclick = function () { setBtnStyle(b.dataset.bs); };
-    });
+    bindStyleOpts('#btnStyleBody');
   }
 
   function applyTheme() {
@@ -4468,6 +4584,14 @@ var READ_SOURCES = [
     $$('#artModeSeg button').forEach(function (b) {
       b.onclick = function () { setArtMode(b.dataset.m); };
     });
+    var sBtn = $('#styleBtn');
+    if (sBtn) sBtn.onclick = function () { openStyleModal(); };
+    var sClose = $('#styleClose');
+    if (sClose) sClose.onclick = function () { closeStyleModal(); };
+    var sModal = $('#styleModal');
+    if (sModal) sModal.onclick = function (e) { if (e.target === sModal) closeStyleModal(); };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeStyleModal(); });
+
     $('#themeBtn').onclick = function () {
       var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       state.theme = cur; save(); applyTheme();
