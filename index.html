@@ -41,6 +41,10 @@ body{
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;transition:background .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .12s ease}
 button:active{transform:scale(.985)}
+@media(hover:none){
+  /* 触屏没有 hover，用按下瞬间的背景变化代替，避免"点了没反应"的错觉 */
+  button:active,.exrow:active,.lrow:active,.libcard:active{background:var(--brand-soft)}
+}
 h1,h2,h3,p{margin:0}
 .wrap{max-width:1160px;margin:0 auto;padding:0 18px 88px}
 /* iOS 刘海屏 / home indicator 安全区 */
@@ -81,8 +85,8 @@ header.top{position:sticky;top:0;z-index:30;background:var(--bar);border-bottom:
 .tabs{transition:background .2s ease}
 .tabs button[aria-selected="true"]{background:var(--card);color:var(--brand);font-weight:700;box-shadow:0 2px 8px -3px rgba(15,23,42,.28)}
 .iconbtn{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font-size:14px;color:var(--ink2);background:var(--card)}
-.iconbtn:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
-.iconbtn:hover{color:var(--ink)}
+@media(hover:hover){.iconbtn:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}}
+@media(hover:hover){.iconbtn:hover{color:var(--ink)}}
 
 /* ---------- 通用卡片 ---------- */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;min-width:0;transition:box-shadow .2s ease, transform .2s ease}
@@ -138,7 +142,7 @@ section.pane.on{display:block}
   .hstat b{font-size:17px}
 }
 .rrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border-radius:13px;border:1px solid transparent}
-.rrow:hover{background:var(--soft);border-color:var(--line);transform:translateY(-1px)}
+@media(hover:hover){.rrow:hover{background:var(--soft);border-color:var(--line);transform:translateY(-1px)}}
 .rrow[aria-selected="true"]{background:rgba(22,163,74,.09);border-color:rgba(22,163,74,.5)}
 .rrow .rn{min-width:0;flex:1}
 .rrow .rn b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -168,9 +172,9 @@ section.pane.on{display:block}
 .grams input[type=number]:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(22,163,74,.14)}
 .serv{display:flex;gap:6px;flex-wrap:wrap}
 .serv button{padding:4px 9px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink2)}
-.serv button:hover{border-color:var(--brand);color:var(--ok)}
+@media(hover:hover){.serv button:hover{border-color:var(--brand);color:var(--ok)}}
 .addbtn{margin-left:auto;padding:10px 18px;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;font-size:14px;box-shadow:0 10px 22px -12px rgba(22,163,74,.95)}
-.addbtn:hover{filter:brightness(1.06)}
+@media(hover:hover){.addbtn:hover{filter:brightness(1.06)}}
 .addbtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 
 /* ---------- 今日清单 ---------- */
@@ -180,18 +184,18 @@ section.pane.on{display:block}
 .meal-head .ml{display:flex;align-items:center}
 .meal-head .mc{color:var(--ink3);font-weight:500;font-variant-numeric:tabular-nums}
 .lrow{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:11px}
-.lrow:hover{background:var(--soft)}
+@media(hover:hover){.lrow:hover{background:var(--soft)}}
 .lrow .lname{flex:1;min-width:0;display:flex;align-items:center;gap:7px}
 .lrow .lname b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lrow .dot{width:6px;height:6px;border-radius:50%;flex:none}
 .lctrl{display:flex;align-items:center;gap:3px;white-space:nowrap}
 .lctrl input{width:58px;padding:4px 6px;border-radius:8px;border:1px solid transparent;background:transparent;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;outline:none}
-.lctrl input:hover{border-color:var(--line);background:var(--card)}
+@media(hover:hover){.lctrl input:hover{border-color:var(--line);background:var(--card)}}
 .lctrl input:focus{border-color:var(--brand);background:var(--card);box-shadow:0 0 0 3px rgba(22,163,74,.12)}
 .lctrl .unit{font-size:11px;color:var(--ink3)}
 .lctrl .lk{width:52px;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 .lctrl .del{width:26px;height:26px;border-radius:8px;color:var(--ink3);font-size:16px;line-height:1;margin-left:2px;display:grid;place-items:center}
-.lctrl .del:hover{background:rgba(220,38,38,.12);color:var(--over)}
+@media(hover:hover){.lctrl .del:hover{background:rgba(220,38,38,.12);color:var(--over)}}
 
 /* ---------- 汇总 ---------- */
 .big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -275,7 +279,7 @@ section.pane.on{display:block}
 .src .sb{font-size:13.5px;line-height:1.65}
 .src .sb b{font-weight:600}
 .src .sb a{color:var(--brand2);text-decoration:none;border-bottom:1px solid rgba(13,148,136,.35);word-break:break-all}
-.src .sb a:hover{border-bottom-color:var(--brand2)}
+@media(hover:hover){.src .sb a:hover{border-bottom-color:var(--brand2)}}
 .src .sb em{font-style:normal;color:var(--ink3);font-size:12px}
 details.custom{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
 details.custom summary{cursor:pointer;font-size:13px;color:var(--ink2);list-style:none}
@@ -297,7 +301,7 @@ details.custom[open] summary::before{content:"− "}
 .tmsg.on{opacity:1;transform:translateY(0)}
 /* ---- iOS / 移动端适配 ---- */
 html{-webkit-text-size-adjust:100%}
-button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,.chip,.rrow,.mealseg button,.addbtn,.exrow,.lrow,.libcard,.ttile,.plink{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media (max-width:860px){
   /* iOS Safari 聚焦字号 <16px 的输入框会自动放大整页，这里统一提到 16px */
   .search input,.lctrl input,.field input,.field select,#fTarget,.cform input{font-size:16px}
@@ -318,13 +322,13 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .cuehint{font-size:11.5px;color:var(--ink3);margin:-2px 0 4px}
 .cuelist{display:flex;flex-direction:column;gap:2px;margin-top:5px}
 .cue{display:flex;align-items:flex-start;gap:7px;text-align:left;font-size:12.5px;line-height:1.55;color:var(--ink2);padding:3px 6px;margin-left:-6px;border-radius:7px}
-.cue:hover{background:var(--soft)}
+@media(hover:hover){.cue:hover{background:var(--soft)}}
 .cuedot{flex:none;width:5px;height:5px;border-radius:50%;background:var(--ink3);margin-top:7px}
 .cue[aria-pressed="true"]{color:var(--ink3);text-decoration:line-through;text-decoration-thickness:1px}
 .cue[aria-pressed="true"] .cuedot{background:var(--brand)}
 .extip{display:none}
 .donebtn{width:100%;margin-top:12px;padding:12px;border-radius:12px;background:var(--grad);color:#fff;font-weight:700;font-size:14px;box-shadow:0 12px 26px -14px rgba(22,163,74,.95)}
-.donebtn:hover{filter:brightness(1.06)}
+@media(hover:hover){.donebtn:hover{filter:brightness(1.06)}}
 .donebtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .trainmeta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:2px 0 6px;align-items:center}
 /* ---- 训练日历 ---- */
@@ -334,7 +338,7 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cc{position:relative;min-height:48px;border-radius:10px;border:1px solid transparent;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 0;color:var(--ink2)}
 .cc.empty{background:transparent;border:0;min-height:0}
-.cc:hover{border-color:var(--line)}
+@media(hover:hover){.cc:hover{border-color:var(--line)}}
 .cc.today{box-shadow:inset 0 0 0 1.5px var(--brand)}
 .cc.sel{background:rgba(22,163,74,.13);border-color:var(--brand)}
 .cc .cdn{font-weight:600;font-size:13px;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
@@ -347,10 +351,9 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .callegend{font-size:11.5px;color:var(--ink3);margin-top:8px}
 /* ---- 外刊精选 ---- */
 .artlist{display:flex;flex-direction:column;gap:10px}
-.art{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;
-  content-visibility:auto; contain-intrinsic-size:auto 64px}
+.art{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
 .art>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
-.art>summary:hover{background:var(--soft)}
+@media(hover:hover){.art>summary:hover{background:var(--soft)}}
 .artt{overflow-wrap:anywhere}
 @media(max-width:640px){.art>summary .artt{flex:1 1 100%}}
 .art>summary::-webkit-details-marker{display:none}
@@ -377,7 +380,7 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .qq{font-size:13px;font-weight:600;margin-bottom:6px}
 .opts{display:flex;flex-direction:column;gap:5px}
 .opt{text-align:left;font-size:12.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink2)}
-.opt:hover{border-color:var(--brand)}
+@media(hover:hover){.opt:hover{border-color:var(--brand)}}
 .opt.right{background:rgba(22,163,74,.12);border-color:var(--brand);color:var(--ok);font-weight:600}
 .opt.wrong{background:rgba(220,38,38,.10);border-color:var(--over);color:var(--over)}
 .qwhy{font-size:12px;color:var(--ink2);margin-top:6px;line-height:1.6}
@@ -385,8 +388,7 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .plink:last-child{border-bottom:0}
 .plink a{font-size:13px;color:var(--brand2);text-decoration:none;font-weight:600}
 .plink span{font-size:11.5px;color:var(--ink3)}
-.tr{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;margin-bottom:10px;
-  content-visibility:auto; contain-intrinsic-size:auto 56px}
+.tr{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;margin-bottom:10px}
 .tr>summary{list-style:none;cursor:pointer;padding:10px 13px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
 .tr>summary::-webkit-details-marker{display:none}
 .trt{font-size:13.5px;font-weight:600}
@@ -404,7 +406,7 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .senthint{font-size:11.5px;color:var(--ink3);margin:2px 0 8px}
 .para{margin:6px 0 12px}
 .sl{display:block;width:100%;text-align:left;font-size:13.5px;line-height:1.8;padding:4px 8px;margin:1px 0;border-radius:8px;border:0;background:transparent;color:var(--ink)}
-.sl:hover{background:var(--soft)}
+@media(hover:hover){.sl:hover{background:var(--soft)}}
 .sl[aria-pressed="true"]{background:rgba(22,163,74,.08)}
 .slzh{font-size:12.5px;line-height:1.75;color:var(--ink2);padding:5px 11px 9px 14px;margin:0 0 7px 4px;border-left:2px solid rgba(22,163,74,.5);background:var(--brand-soft);border-radius:0 10px 10px 0;animation:reveal .2s ease}
 @keyframes reveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
@@ -421,8 +423,7 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .dailyhint{font-size:12px;color:var(--ink3);margin:0 2px 8px}
 /* ---- 动作库 ---- */
 .libgrid{display:flex;flex-direction:column;gap:10px;margin-top:10px}
-.libcard{display:flex;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);
-  content-visibility:auto; contain-intrinsic-size:auto 118px}
+.libcard{display:flex;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .libpic{flex:none;width:96px;height:96px;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
 .libpic img{width:100%;height:100%;object-fit:contain}
 .libbody{flex:1;min-width:0}
@@ -443,7 +444,7 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .qtext{font-size:14.5px;line-height:1.6;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 .qfrom{font-size:12px;color:rgba(255,255,255,.78);margin-top:4px}
 .qbtn{width:auto;padding:0 10px;height:30px;font-size:12px;flex:none;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32);color:#fff}
-.qbtn:hover{background:rgba(255,255,255,.24);color:#fff}
+@media(hover:hover){.qbtn:hover{background:rgba(255,255,255,.24);color:#fff}}
 .calact{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
 .calinfo{font-size:12.5px;color:var(--ink2);margin-bottom:8px}
 .calsel{display:flex;flex-wrap:wrap;gap:6px}
@@ -472,9 +473,10 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .ttile .ts{font-size:12px;color:var(--ink2);line-height:1.55}
 .ttile .tbtn{margin-top:auto;align-self:flex-start;width:auto;padding:0 12px;height:32px;font-size:12.5px}
 .libadd{width:auto;padding:0 10px;height:30px;font-size:12px;margin-top:6px;align-self:flex-start}
+@media(hover:hover){.libadd:hover{border-color:var(--brand);color:var(--brand)}}
 .exself{font-style:normal;font-size:10px;padding:1px 6px;border-radius:999px;background:var(--brand-soft);color:var(--brand);margin-left:5px;vertical-align:middle}
 .exdel{flex:none;width:24px;height:24px;border-radius:8px;color:var(--ink3);font-size:15px;line-height:1;display:grid;place-items:center;margin-top:2px}
-.exdel:hover{background:rgba(220,38,38,.12);color:var(--over)}
+@media(hover:hover){.exdel:hover{background:rgba(220,38,38,.12);color:var(--over)}}
 /* ---- 视觉细节 ---- */
 @media(hover:hover){
   ::-webkit-scrollbar{width:9px;height:9px}
@@ -1919,7 +1921,7 @@ var READ_SOURCES = [
     var all = allFoods();
     var q = query.trim().toLowerCase();
     if (!q) {
-      if (catFilter) return all.filter(function (f) { return f.cat === catFilter; }).slice(0, 60);
+      if (catFilter) return all.filter(function (f) { return f.cat === catFilter; }).slice(0, 28);
       var freq = Object.keys(state.freq).sort(function (a, b) { return state.freq[b] - state.freq[a]; });
       var recent = freq.map(function (id) { return all.filter(function (f) { return f.id === id; })[0]; }).filter(Boolean);
       if (recent.length) return recent.slice(0, 10);
@@ -1934,7 +1936,21 @@ var READ_SOURCES = [
       var bs = bn === 0 ? 0 : bn > 0 ? 1 : (b.en.toLowerCase().indexOf(q) === 0 ? 2 : 3);
       return as - bs;
     });
-    return hits.slice(0, 50);
+    return hits.slice(0, 28);
+  }
+
+  var ROW_CACHE = {};
+  function rowHTML(f, selected) {
+    var key = f.id + (selected ? 'S' : '');
+    if (ROW_CACHE[key]) return ROW_CACHE[key];
+    var html = '<button type="button" class="rrow" data-id="' + f.id + '" aria-selected="' + (selected ? 'true' : 'false') + '">' +
+      thumb(iconOf(f), f.cat, 'md') +
+      '<span class="rn"><b>' + esc(f.name) + '</b><em>' + esc(f.en) + '</em></span>' +
+      '<span class="tag" style="color:' + (CAT_COLOR[f.cat] || '#64748b') + ';border-color:' + (CAT_COLOR[f.cat] || '#64748b') + '33">' + esc(f.cat) + '</span>' +
+      '<span class="rk">' + fmt(f.kcal) + '<em>kcal/100g</em></span>' +
+      '</button>';
+    ROW_CACHE[key] = html;
+    return html;
   }
 
   function renderResults() {
@@ -1952,14 +1968,7 @@ var READ_SOURCES = [
       box.innerHTML = '<div class="empty">' + emptyArt() + '没找到匹配的食物。<br>试试更短的关键词，或展开下方「自定义一条食物」。</div>';
       return;
     }
-    box.innerHTML = list.map(function (f) {
-      return '<button type="button" class="rrow" data-id="' + f.id + '" aria-selected="' + (f.id === selId) + '">' +
-        thumb(iconOf(f), f.cat, 'md') +
-        '<span class="rn"><b>' + esc(f.name) + '</b><em>' + esc(f.en) + '</em></span>' +
-        '<span class="tag" style="color:' + (CAT_COLOR[f.cat] || '#64748b') + ';border-color:' + (CAT_COLOR[f.cat] || '#64748b') + '33">' + esc(f.cat) + '</span>' +
-        '<span class="rk">' + fmt(f.kcal) + '<em>kcal/100g</em></span>' +
-        '</button>';
-    }).join('');
+    box.innerHTML = list.map(function (f) { return rowHTML(f, f.id === selId); }).join('');
     box.classList.toggle('scrolls', box.scrollHeight > box.clientHeight + 6);
     $$('#results .rrow').forEach(function (b) {
       b.onclick = function () {
@@ -3275,7 +3284,7 @@ var READ_SOURCES = [
     $('#trainDay').innerHTML =
       '<div class="trainmeta"><span>⏱ 约 ' + d.minutes + ' 分钟</span>' +
         (dayId ? '<span>🔥 约 ' + lo + '–' + hi + ' kcal（按 ' + weight + ' kg 估，MET 3.5–5.0）</span>' : '') +
-        '<span>已勾 ' + doneCues + '/' + totalCues + ' 条要点（' + doneEx + '/' + exs.length + ' 个动作）</span>' +
+        '<span data-live="counts">已勾 ' + doneCues + '/' + totalCues + ' 条要点（' + doneEx + '/' + exs.length + ' 个动作）</span>' +
         (isDone ? '<span class="pill ok">已完成</span>' : '') + '</div>' +
       '<div class="cuehint">点任意一条要领标记完成（划掉）；点动作左侧方框＝整个动作全勾</div>' +
       exs.map(function (ex, i) {
@@ -3296,13 +3305,33 @@ var READ_SOURCES = [
       '<button class="donebtn' + (isDone ? ' ghost' : '') + '" id="doneBtn">' +
         (isDone ? '已完成 ✓（点此撤销）' : '完成本次训练并记录（已勾 ' + doneCues + '/' + totalCues + ' 条要点）') + '</button>';
 
+    // 原地更新：只改这一行与顶部计数，不重建整块 DOM（避免连点时点空、也更快）
+    var liveMeta = $('#trainDay [data-live="counts"]');
+    var doneBtnEl = $('#doneBtn');
+    function refreshMetrics() {
+      var tc = 0, dc = 0, de = 0;
+      checks.forEach(function (c) {
+        tc += c.length;
+        var k = c.filter(Boolean).length;
+        dc += k;
+        if (k === c.length) de++;
+      });
+      doneCues = dc; totalCues = tc; doneEx = de;
+      if (liveMeta) liveMeta.textContent = '已勾 ' + dc + '/' + tc + ' 条要点（' + de + '/' + exs.length + ' 个动作）';
+      if (doneBtnEl && !isDone) doneBtnEl.textContent = '完成本次训练并记录（已勾 ' + dc + '/' + tc + ' 条要点）';
+    }
+
     $$('#trainDay .exrow').forEach(function (row) {
       function toggleAll() {
         var i = +row.dataset.i;
-        var all = checks[i].every(Boolean);
-        checks[i] = checks[i].map(function () { return !all; });
+        var next = !checks[i].every(Boolean);
+        checks[i] = checks[i].map(function () { return next; });
+        $$('.cue', row).forEach(function (b2) { b2.setAttribute('aria-pressed', String(next)); });
+        row.setAttribute('aria-checked', String(next));
+        var box = row.querySelector('.exbox');
+        if (box) box.textContent = next ? '✓' : '';
         save();
-        renderTrainDay();
+        refreshMetrics();
       }
       row.onclick = toggleAll;
       row.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleAll(); } };
@@ -3329,8 +3358,17 @@ var READ_SOURCES = [
         e.stopPropagation();
         var i = +b.dataset.i, j = +b.dataset.cue;
         checks[i][j] = !checks[i][j];
+        var on = checks[i][j];
+        b.setAttribute('aria-pressed', String(on));
+        var row = b.closest('.exrow');
+        var all = checks[i].every(Boolean);
+        if (row) {
+          row.setAttribute('aria-checked', String(all));
+          var box = row.querySelector('.exbox');
+          if (box) box.textContent = all ? '✓' : '';
+        }
         save();
-        renderTrainDay();
+        refreshMetrics();
       };
     });
 
@@ -3468,7 +3506,17 @@ var READ_SOURCES = [
       state.theme = cur; save(); applyTheme();
     };
     var qEl = $('#q');
-    qEl.oninput = function () { query = qEl.value; renderResults(); };
+    var qTimer = 0;
+    // 搜索防抖：连续打字时合并成一次渲染（结果 28 行 + 图标，单次约 10 ms）
+    qEl.oninput = function () {
+      query = qEl.value;
+      if (!query.trim()) { if (qTimer) { clearTimeout(qTimer); qTimer = 0; } renderResults(); return; }
+      if (qTimer) clearTimeout(qTimer);
+      qTimer = setTimeout(function () {
+        qTimer = 0;
+        renderResults();
+      }, 70);
+    };
     qEl.onkeydown = function (e) {
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -3534,6 +3582,8 @@ var READ_SOURCES = [
         c: clampNum(f.c.value, 0, 100, 0)
       };
       if (state.custom.length >= 200) state.custom.shift();
+      state.custom.push(c);          // 必须写进数据，否则"保存后没反应"
+      ROW_CACHE = {};                // 清掉行缓存，新食物才会出现在搜索结果里
       save();
       f.reset();
       selId = c.id; selG = 100;
