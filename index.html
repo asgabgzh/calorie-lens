@@ -784,6 +784,10 @@ button,.chip,.rrow,.mealseg button,.addbtn,.exrow,.lrow,.libcard,.ttile,.plink{t
           <p class="note">手机浏览器打开后「添加到主屏幕」即可全屏离线使用；所有数据只保存在本机浏览器中，不上传。</p>
         </div>
         <div class="card">
+          <h2>更新 <span class="r" id="verText"></span></h2>
+          <div id="updBox"></div>
+        </div>
+        <div class="card">
           <h2>文献与数据源</h2>
           <div class="src"><div class="sn">A</div><div class="sb"><b>WHO · Healthy diet（健康饮食实况报道）</b><br><a href="https://www.who.int/news-room/fact-sheets/detail/healthy-diet" target="_blank" rel="noopener">who.int/news-room/fact-sheets/detail/healthy-diet</a><br><em>脂肪 &lt;30%E、游离糖 &lt;10%E、盐 &lt;5 g、蔬果 ≥400 g、2000 kcal 参考值</em></div></div>
           <div class="src"><div class="sn">B</div><div class="sb"><b>FAO/WHO/UNU · Human Energy Requirements (2004)</b><br><a href="https://www.fao.org/4/y5686e/y5686e00.htm" target="_blank" rel="noopener">fao.org/4/y5686e</a><br><em>能量需要量 = BMR × PAL，PAL 分级（1.40–1.69 / 1.70–1.99 / 2.00–2.40）</em></div></div>
@@ -1487,6 +1491,7 @@ var READ_SOURCES = [
   var P_REF = [10, 20], F_REF = [15, 30], C_REF = [55, 75];
   var SPLIT = { p: 15, f: 30, c: 55 };
   var LS = 'calorielens.v1';
+  var BUILD_STAMP = '2026-12-16 19:56';      // 构建时注入，用于确认是不是最新版
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -3503,7 +3508,48 @@ var READ_SOURCES = [
     if (name === 'goal') renderGoal();
     if (name === 'train') renderTrain();
     if (name === 'read') renderPeriodicals();
-    if (name === 'about') renderDataStat();
+    if (name === 'about') { renderDataStat(); renderUpdate(); }
+  }
+
+  /* ---------- 更新说明（网页版自动更新 / 安卓包手动导入） ---------- */
+  function renderUpdate() {
+    var box = $('#updBox');
+    if (!box) return;
+    var ver = $('#verText');
+    if (ver) ver.textContent = BUILD_STAMP;
+    var bridge = window.AndroidBridge;
+    var isApk = bridge && typeof bridge.importUpdate === 'function';
+    if (isApk) {
+      box.innerHTML =
+        '<p class="note">当前是<b>安卓安装包</b>：内容打包在 App 里，不会自动联网更新。' +
+        '收到新的「更新包」（一个 HTML 文件）后，点下面按钮选中它，内容立刻换成新版，<b>已有记录不会丢</b>。</p>' +
+        '<button type="button" class="donebtn" id="importBtn">选择更新包并导入</button>';
+      var ib = $('#importBtn');
+      if (ib) ib.onclick = function () { try { bridge.importUpdate(); } catch (e) { toast('导入功能不可用'); } };
+    } else {
+      box.innerHTML =
+        '<p class="note">当前是<b>网页版</b>：联网打开时会自动更新到最新版本，不用手动操作。' +
+        '如果看起来还是旧版，点下面按钮清掉缓存强制刷新。</p>' +
+        '<button type="button" class="donebtn ghost" id="forceUpd">强制刷新到最新版</button>';
+      var fb = $('#forceUpd');
+      if (fb) fb.onclick = function () {
+        toast('正在清理缓存…');
+        var done = function () { setTimeout(function () { location.reload(); }, 300); };
+        try {
+          if (window.caches && caches.keys) {
+            caches.keys().then(function (ks) {
+              return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+            }).then(function () {
+              if ('serviceWorker' in navigator) {
+                return navigator.serviceWorker.getRegistrations().then(function (rs) {
+                  return Promise.all(rs.map(function (r) { return r.unregister(); }));
+                });
+              }
+            }).then(done, done);
+          } else { done(); }
+        } catch (e) { done(); }
+      };
+    }
   }
 
   function exportCSV() {
