@@ -354,6 +354,13 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .trshow{margin:10px 0;padding:7px 12px;border-radius:9px;border:1px solid var(--brand);color:var(--brand);font-size:12.5px;font-weight:600;background:var(--card)}
 .tren{font-size:13px;line-height:1.85;color:var(--ink2);background:rgba(22,163,74,.07);border-left:3px solid var(--brand);padding:10px 12px;border-radius:0 8px 8px 0}
 .trpts{margin:0;padding-left:18px;font-size:12px;line-height:1.8;color:var(--ink2)}
+/* ---- 逐句点开 ---- */
+.senthint{font-size:11.5px;color:var(--ink3);margin:2px 0 8px}
+.para{margin:6px 0 12px}
+.sl{display:block;width:100%;text-align:left;font-size:13.5px;line-height:1.8;padding:4px 8px;margin:1px 0;border-radius:8px;border:0;background:transparent;color:var(--ink)}
+.sl:hover{background:var(--soft)}
+.sl[aria-pressed="true"]{background:rgba(22,163,74,.08)}
+.slzh{font-size:12.5px;line-height:1.75;color:var(--ink2);padding:4px 10px 8px 14px;margin:0 0 6px 4px;border-left:2px solid rgba(22,163,74,.45);background:rgba(22,163,74,.05);border-radius:0 8px 8px 0}
 /* ---- 中文参考译文 ---- */
 .zhshow{margin:12px 0 4px;padding:7px 12px;border-radius:9px;border:1px solid var(--brand);color:var(--brand);font-size:12.5px;font-weight:600;background:var(--card)}
 .zhbody{border-left:3px solid var(--brand);background:rgba(22,163,74,.06);border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:6px}
@@ -1129,7 +1136,7 @@ var ARTICLES = [
       'Neither problem is dramatic on a single day. They matter over months, which is exactly the timescale that is hard to notice.',
       'A more useful rule than «never eat packaged food» is to add rather than subtract. Keep the quick meal, and put a bowl of tomatoes or a bag of frozen vegetables beside it. The goal is not a perfect diet. It is a diet that still contains the things convenience tends to leave out.'
     ],
-    zh: ["方便食品不是道德上的失败。它是对一个真实问题的解决方案：人们很忙，厨房很小，做饭要花掉许多家庭已经没有的时间。值得问的不是我们该不该吃它，而是它悄悄替换掉了什么。","当一餐是被「拼装」而不是被「烹饪」出来的时候，有两样东西往往消失了。第一是蔬菜。一份即食餐纸面上可以营养均衡，却几乎不含纤维。第二是多样性。家常菜会随季节、随什么便宜而变化；而一份包装餐，七月和十二月味道一样。","这两个问题单独一天看都不严重。它们是以月为单位显现的，而这恰恰是难以察觉的时间尺度。","比「永远别吃包装食品」更有用的规则是：做加法，而不是做减法。留着那顿快手餐，在旁边加一碗西红柿或一袋冷冻蔬菜。目标不是完美饮食，而是让饮食里仍然有那些被方便食品省略掉的东西。"],
+    zh: ["方便食品不是道德上的失败。它是对一个真实问题的解决方案：人们很忙，厨房很小，做饭要花掉许多家庭已经没有的时间。值得问的不是我们该不该吃它，而是它悄悄替换掉了什么。","当一餐是被「拼装」而不是被「烹饪」出来的时候，有两样东西往往消失了。第一是蔬菜。一份即食餐纸面上可以营养均衡，却几乎不含纤维。第二是多样性。家常菜会随季节、随什么便宜而变化；而一份包装餐，七月和十二月味道一样。","这两个问题单独一天看都不严重。它们是以月为单位显现的，而这恰恰是难以察觉的时间尺度。","比「永远别吃包装食品」更有用的规则是：做加法，而不是做减法。留着那顿快手餐，在旁边加一碗西红柿或一袋冷冻蔬菜。目标不是完美饮食。而是让饮食里仍然保留那些被方便食品省略掉的东西。"],
     guide: 'NYT Well 的风格：先解除读者的道德压力（方便食品不是道德失败），再讲机制（它替换掉了什么），最后给一个「加法而非减法」的可执行建议。特别注意 add rather than subtract 这种对比表达。',
     vocab: [
       { w: 'household', pos: 'n.', zh: '家庭；一家人', ex: 'Most households own a car.' },
@@ -1195,7 +1202,7 @@ var ARTICLES = [
       'Hence the odd pattern of modern office life. Buildings are emptier on Mondays and Fridays and busier on the days in between. Desks are shared. Rooms are bigger and corridors are wider, because the point is to bump into people rather than to sit near them.',
       'The risk is that the office becomes a privilege. Those who can use it casually gain the informal knowledge that never appears in a document. Those who cannot may be competent, productive and still invisible. How firms handle that gap will matter more than how many days they demand.'
     ],
-    zh: ["三年来，关于远程办公的争论被框定为自由与控制之间的较量。这个框架已经过时了。多数公司现在接受：总有一些工作会在家里完成；而真正有意思的问题是——办公室是用来做什么的。","正在浮现的答案是：做那些远程做起来很别扭的事。带新人、化解冲突、启动一个还没有计划的项目。这些事在当下要花更多时间，但之后省下的要多得多。","于是出现了现代办公生活的奇怪图景：周一周五楼里更空，中间几天更挤。工位共享。会议室更大，走廊更宽——因为目的不是挨着坐，而是能碰上人。","风险在于，办公室会变成一种特权。能随意使用办公室的人，会得到那些从不出现在文档里的非正式知识。不能的人，可能很能干、很高产，却始终「看不见」。公司如何处理这个差距，会比它们要求到岗多少天更重要。"],
+    zh: ["三年来，关于远程办公的争论被框定为自由与控制之间的较量。这个框架已经过时了。多数公司现在接受：总有一些工作会在家里完成；而真正有意思的问题是——办公室是用来做什么的。","正在浮现的答案是：做那些远程做起来很别扭的事。带新人、化解冲突、启动一个还没有计划的项目。这些事在当下要花更多时间，但之后省下的要多得多。","于是就出现了现代办公生活的奇怪图景。周一周五楼里更空，中间几天更挤。工位共享。会议室更大，走廊更宽——因为目的不是挨着坐，而是能碰上人。","风险在于，办公室会变成一种特权。能随意使用办公室的人，会得到那些从不出现在文档里的非正式知识。不能的人，可能很能干、很高产，却始终「看不见」。公司如何处理这个差距，会比它们要求到岗多少天更重要。"],
     guide: '经济学人式论证：先说旧争论（自由 vs 控制）已经过时，再给新问题（办公室存在的理由），然后用具体现象支撑，最后指出一个被忽略的公平问题。',
     vocab: [
       { w: 'frame', pos: 'v.', zh: '把……框定为；构建（说法）', ex: 'The debate was framed as a choice.' },
@@ -2608,6 +2615,46 @@ var READ_SOURCES = [
 
   var PUB_VIEW = 'art';
 
+  // 英文按句切分：句末标点 + 空格 + 大写/引号开头
+  function splitEnSents(text) {
+    var out = [], buf = '';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      buf += ch;
+      if (ch === '.' || ch === '!' || ch === '?') {
+        var next = text.charAt(i + 1);
+        var after = text.charAt(i + 2);
+        if ((next === ' ' && /[A-Z“"'(\u2018\u201c]/.test(after)) || next === '') {
+          out.push(buf.replace(/\s+$/, ''));
+          buf = '';
+          if (next === ' ') i++;
+        }
+      }
+    }
+    if (buf.replace(/\s+$/, '')) out.push(buf.replace(/\s+$/, ''));
+    return out;
+  }
+  function splitZhSents(text) {
+    var out = [], buf = '';
+    for (var i = 0; i < text.length; i++) {
+      buf += text.charAt(i);
+      if ('。！？'.indexOf(text.charAt(i)) >= 0) { out.push(buf.replace(/\s+$/, '')); buf = ''; }
+    }
+    if (buf.replace(/\s+$/, '')) out.push(buf.replace(/\s+$/, ''));
+    return out;
+  }
+  // 中英句数不一致时，把多出来的并到最后一句，保证一一对应
+  function pairSents(en, zh) {
+    var e = splitEnSents(en), z = splitZhSents(zh);
+    var n = Math.max(e.length, z.length, 1);
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      if (i === n - 1) out.push([e.slice(i).join(' '), z.slice(i).join('')]);
+      else out.push([e[i] || '', z[i] || '']);
+    }
+    return out;
+  }
+
   function renderPeriodicals() {
     if (typeof ARTICLES === 'undefined') return;
     // 每日一篇：按日期自动轮换
@@ -2624,9 +2671,15 @@ var READ_SOURCES = [
         '<div class="artbody">' +
           '<div class="artcn">' + esc(art.cn) + ' · ' + esc(art.tag) + '</div>' +
           '<p class="artguide">' + esc(art.guide) + '</p>' +
-          art.body.map(function (p) { return '<p class="artp">' + esc(p) + '</p>'; }).join('') +
-          (art.zh ? '<button type="button" class="zhshow">显示中文参考译文</button>' +
-            '<div class="zhbody" hidden>' + art.zh.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' : '') +
+          '<div class="senthint">点任意一句英文，就会展开这句的中文参考译文；再点一次收起。</div>' +
+          (art.zh ? '<button type="button" class="zhshow" data-all="1">全部展开译文</button>' : '') +
+          art.body.map(function (para, pi) {
+            var prs = pairSents(para, (art.zh || [])[pi] || '');
+            return '<div class="para">' + prs.map(function (pr) {
+              return '<button type="button" class="sl">' + esc(pr[0]) + '</button>' +
+                '<div class="slzh" hidden>' + esc(pr[1]) + '</div>';
+            }).join('') + '</div>';
+          }).join('') +
           '<h4 class="arth4">核心词</h4>' +
           '<div class="vocs">' + art.vocab.map(function (v) {
             return '<div class="voc"><b>' + esc(v.w) + '</b> <em>' + esc(v.pos) + '</em> ' + esc(v.zh) +
@@ -2647,11 +2700,20 @@ var READ_SOURCES = [
           }).join('') +
         '</div></details>';
 
+    $$('#artList .sl').forEach(function (b) {
+      b.onclick = function () {
+        var zh = b.nextElementSibling;
+        zh.hidden = !zh.hidden;
+        b.setAttribute('aria-pressed', String(!zh.hidden));
+      };
+    });
     $$('#artList .zhshow').forEach(function (b) {
       b.onclick = function () {
-        var box = b.nextElementSibling;
-        box.hidden = !box.hidden;
-        b.textContent = box.hidden ? '显示中文参考译文' : '隐藏中文参考译文';
+        var openAll = b.dataset.all === '1';
+        $$('#artList .slzh').forEach(function (zh) { zh.hidden = !openAll; });
+        $$('#artList .sl').forEach(function (sl) { sl.setAttribute('aria-pressed', String(openAll)); });
+        b.dataset.all = openAll ? '0' : '1';
+        b.textContent = openAll ? '全部收起译文' : '全部展开译文';
       };
     });
 
