@@ -463,6 +463,22 @@ button,.chip,.rrow,.mealseg button,.addbtn,.exrow,.lrow,.libcard,.ttile,.plink{t
 .histrow{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .histrow:last-child{border-bottom:0}
 .histrow .hd{color:var(--ink3);font-size:12px}
+/* ---- 热身 / 拉伸 / 计划编辑 ---- */
+.warmblock{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--brand-soft);border:1px solid rgba(22,163,74,.18)}
+.warmblock.cool{background:var(--soft);border-color:var(--line);margin-top:14px}
+.warmhd{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--brand);letter-spacing:.02em;margin-bottom:6px}
+.warmblock.cool .warmhd{color:var(--ink2)}
+.warmhd .wm{margin-left:auto;font-weight:600;font-size:11.5px;color:var(--ink3)}
+.wcue{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;font-size:12.5px;line-height:1.6;color:var(--ink2);padding:5px 6px;border-radius:9px;border:0;background:transparent}
+.wcue[aria-pressed="true"]{color:var(--ink);text-decoration:line-through;opacity:.72}
+.wcue .cuedot{flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line);margin-top:2px}
+.wcue[aria-pressed="true"] .cuedot{background:var(--brand);border-color:var(--brand)}
+.planTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.planTools .muted{font-size:11.5px}
+.planAdd{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.planAdd select,.planAdd input{height:32px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:0 8px;font-size:12.5px;min-width:0}
+.planAdd select{flex:1 1 150px}
+.planAdd input{width:88px}
 /* ---- 今日概览 + 动作库加入训练 ---- */
 .todaygrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:700px){.todaygrid{grid-template-columns:1fr}}
@@ -1667,7 +1683,8 @@ var READ_SOURCES = [
       planDay: null,
       quote: { date: null, shift: 0 },
       pubMode: 'both',
-      train: { history: [], checks: {}, calendar: {}, done: {}, extra: {}, selDate: null, viewMonth: null }
+      train: { history: [], checks: {}, calendar: {}, done: {}, extra: {}, warm: {}, str: {}, selDate: null, viewMonth: null },
+      planEdit: {}
     };
   }
   function loadState() {
@@ -1711,6 +1728,24 @@ var READ_SOURCES = [
       m.freq = freq;
 
       m.planDay = (typeof s.planDay === 'number') ? clampNum(s.planDay, 0, 6, null) : null;
+      // 用户改过的训练计划（按天覆盖）
+      var pe = {};
+      PLAN_IDS.forEach(function (pid) {
+        var arr = s.planEdit && s.planEdit[pid];
+        if (!Array.isArray(arr)) return;
+        pe[pid] = arr.slice(0, 12).map(function (e) {
+          if (!e || typeof e !== 'object') return null;
+          var nm = safeStr(e.n, 40);
+          if (!nm) return null;
+          return {
+            n: nm,
+            s: safeStr(e.s, 20) || '3 × 10–12',
+            rest: safeStr(e.rest, 16) || '60–90s',
+            cues: (Array.isArray(e.cues) ? e.cues : []).slice(0, 4).map(function (c) { return safeStr(c, 80); })
+          };
+        }).filter(Boolean);
+      });
+      m.planEdit = pe;
       m.pubMode = (s.pubMode === 'en' || s.pubMode === 'zh') ? s.pubMode : 'both';
       if (s.quote && typeof s.quote === 'object') {
         m.quote = { date: safeDateKey(s.quote.date), shift: clampNum(s.quote.shift, 0, 200, 0) };
@@ -1761,8 +1796,23 @@ var READ_SOURCES = [
             };
           }).filter(Boolean);
         });
+        var warmMap = {}, strMap = {};
+        var wlimit = 60;
+        Object.keys(typeof tr.warm === 'object' && tr.warm ? tr.warm : {}).forEach(function (k) {
+          if (wlimit-- <= 0) return;
+          var dk = safeDateKey(k);
+          if (!dk || !Array.isArray(tr.warm[k])) return;
+          warmMap[dk] = tr.warm[k].slice(0, 12).map(function (b) { return !!b; });
+        });
+        wlimit = 60;
+        Object.keys(typeof tr.str === 'object' && tr.str ? tr.str : {}).forEach(function (k) {
+          if (wlimit-- <= 0) return;
+          var dk = safeDateKey(k);
+          if (!dk || !Array.isArray(tr.str[k])) return;
+          strMap[dk] = tr.str[k].slice(0, 12).map(function (b) { return !!b; });
+        });
         m.train = {
-          history: hist, checks: checks, calendar: cal, done: done, extra: extra,
+          history: hist, checks: checks, calendar: cal, done: done, extra: extra, warm: warmMap, str: strMap,
           selDate: safeDateKey(tr.selDate),
           viewMonth: safeMonth(tr.viewMonth)
         };
@@ -2636,121 +2686,51 @@ var READ_SOURCES = [
 
   /* ================= 训练计划（新手三分化） =================
      结构：Day1 胸+三头 / Day2 背+二头 / Day3 肩+腿，三练一循环。
-     依据：三个训练视频的标题与常见新手三分化安排整理；动作顺序为「大复合 → 孤立 → 核心」。 */
+     依据：三个训练视频的标题与常见新手三分化安排整理。
+Day 1 胸 + 三头 ｜ Day 2 背 + 二头 ｜ Day 3 肩 + 腿。
+每天结构：热身（4 项，必做）→ 力量（6–8 个动作，大复合在前）→ 拉伸放松（3 项）。
+动作顺序遵循「大肌群 / 多关节 → 小肌群 / 单关节」（ACSM 顺序建议）。
+计划可以在 App 里直接改：编辑本日计划 → 删动作 / 从动作库加动作 / 恢复默认。 */
   var PLAN = [
     {
-      id: 'd1', name: 'Day 1', title: '胸 + 三头', minutes: '45–55',
+      id: "d1", name: "Day 1", title: "胸 + 三头", minutes: "45–55",
+      warm: ["快走 / 椭圆机 5 分钟（微微出汗就够了）","肩关节绕环 + 弹力带外旋 各 12 次","空手或空杆推举 2 组 × 15 次（先把血送到胸）","跪姿俯卧撑 10 次（做不了就省掉）"],
+      stretch: ["胸大肌门框拉伸 30 秒 × 2（手扶门框，身体前倾）","三头肌过顶拉伸 30 秒 × 2（手肘指向天花板，另一手轻压）","走动放松 2 分钟，让心率降下来"],
       exercises: [
-        { n: '平板杠铃卧推', s: '4 × 8–12', rest: '90–120s', cues: [
-          '躺平，屁股和上背贴凳，脚踩稳',
-          '杠铃放到胸口中间，手肘别张太开',
-          '推起来时呼气，快伸直时别锁死肘'
-        ] },
-        { n: '上斜哑铃卧推', s: '3 × 10–12', rest: '75–90s', cues: [
-          '凳子调到 30° 左右',
-          '哑铃放到胸部两侧，手肘别太低',
-          '往上推，顶端稍停一下'
-        ] },
-        { n: '器械夹胸 / 哑铃飞鸟', s: '3 × 12–15', rest: '60s', cues: [
-          '手肘微弯，全程角度不变',
-          '像抱大树一样往中间夹，用胸发力',
-          '放回去慢一点，别耸肩'
-        ] },
-        { n: '绳索下压', s: '3 × 12–15', rest: '60–75s', cues: [
-          '大臂夹紧身体，别动',
-          '只动小臂往下压，到底手臂伸直',
-          '慢慢放回去，身体别晃'
-        ] },
-        { n: '过顶臂屈伸', s: '3 × 10–12', rest: '60–75s', cues: [
-          '手肘朝前，别往两边张',
-          '往头后面放，放到底有拉伸感',
-          '肚子收紧，别弓腰'
-        ] },
-        { n: '窄距俯卧撑', s: '3 × 10–15', rest: '60s', cues: [
-          '双手比肩略窄，放在胸前',
-          '头、背、屁股、腿成一条线',
-          '身体放低到胸口快贴地再推起来（做不了就跪着做）'
-        ] }
+        { n: "平板杠铃 / 哑铃卧推", s: "4 × 8–12", rest: "90–120s", cues: ["躺平，屁股和上背贴凳，脚踩稳","杠铃放到胸口中间，手肘别张太开","推起呼气，快伸直时别锁死肘"] },
+        { n: "上斜哑铃卧推", s: "3 × 10–12", rest: "75–90s", cues: ["凳子调到 30° 左右","哑铃放到胸部两侧，手肘别太低","往上推，顶端稍停一下"] },
+        { n: "器械夹胸 / 哑铃飞鸟", s: "3 × 12–15", rest: "60s", cues: ["手肘微弯，全程角度不变","像抱大树一样往中间夹，用胸发力","放回去慢一点，别耸肩"] },
+        { n: "绳索下压", s: "3 × 12–15", rest: "60–75s", cues: ["大臂夹紧身体，别动","只动小臂往下压，到底手臂伸直","慢慢放回去，身体别晃"] },
+        { n: "过顶臂屈伸", s: "3 × 10–12", rest: "60–75s", cues: ["手肘朝前，别往两边张","往头后面放，放到底有拉伸感","肚子收紧，别弓腰"] },
+        { n: "窄距俯卧撑 / 双杠臂屈伸", s: "3 × 8–12", rest: "60s", cues: ["双手比肩略窄，放在胸前","头、背、屁股、腿成一条线","放到胸口快贴地再推起来（做不了就跪着做）"] }
       ]
     },
     {
-      id: 'd2', name: 'Day 2', title: '背 + 二头', minutes: '45–55',
+      id: "d2", name: "Day 2", title: "背 + 二头", minutes: "45–55",
+      warm: ["快走 / 椭圆机 5 分钟","弹力带下拉 15 次 × 2（先把背阔肌叫醒）","肩胛骨后缩夹紧 15 次 × 2（只动肩胛，不动手臂）","空杆 / 小重量划船 2 组 × 15 次"],
+      stretch: ["背阔肌单侧拉伸 30 秒 × 2（抓杆往后坐，把背拉开）","二头肌墙面拉伸 30 秒 × 2（手掌贴墙，身体转向另一侧）","走动放松 2 分钟"],
       exercises: [
-        { n: '高位下拉', s: '4 × 10–12', rest: '90–120s', cues: [
-          '先沉肩，再往下拉',
-          '拉到锁骨附近，手肘往下往后收',
-          '回去要控制住，让背充分拉开'
-        ] },
-        { n: '坐姿划船', s: '4 × 10–12', rest: '90s', cues: [
-          '背挺直，胸口朝前',
-          '把把手拉到肚子附近，肩胛骨往后夹',
-          '慢慢送回去，别被重量拽走'
-        ] },
-        { n: '单臂哑铃划船', s: '3 × 10–12 / 侧', rest: '75s', cues: [
-          '一手一膝撑凳，背放平',
-          '哑铃贴着身体拉向胯部，别往上提',
-          '放下让背拉开，再拉起来'
-        ] },
-        { n: '直臂下压', s: '3 × 12–15', rest: '60s', cues: [
-          '手肘微弯并保持，肩往下沉',
-          '用背发力，把杆压到大腿前',
-          '放回去时控制，别耸肩'
-        ] },
-        { n: '杠铃 / 哑铃弯举', s: '3 × 10–12', rest: '75s', cues: [
-          '大臂贴住身体，别往前送',
-          '下放慢一点（约 2 秒），到顶绷紧二头',
-          '别用腰甩'
-        ] },
-        { n: '锤式弯举', s: '3 × 12–15', rest: '60s', cues: [
-          '掌心相对，像握锤子',
-          '手肘固定，身体别晃',
-          '左右一起或轮流都行'
-        ] }
+        { n: "高位下拉", s: "4 × 10–12", rest: "90–120s", cues: ["先沉肩，再往下拉","拉到锁骨附近，手肘往下往后收","回去要控制住，让背充分拉开"] },
+        { n: "坐姿划船", s: "4 × 10–12", rest: "90s", cues: ["背挺直，胸口朝前","把把手拉到肚子附近，肩胛骨往后夹","慢慢送回去，别被重量拽走"] },
+        { n: "单臂哑铃划船", s: "3 × 10–12 / 侧", rest: "75s", cues: ["一手一膝撑凳，背放平","哑铃贴着身体拉向胯部，别往上提","放下让背拉开，再拉起来"] },
+        { n: "直臂下压", s: "3 × 12–15", rest: "60s", cues: ["手肘微弯并保持，肩往下沉","用背发力，把杆压到大腿前","放回去时控制，别耸肩"] },
+        { n: "杠铃 / 哑铃弯举", s: "3 × 10–12", rest: "75s", cues: ["大臂贴住身体，别往前送","下放慢一点（约 2 秒），到顶绷紧二头","别用腰甩"] },
+        { n: "锤式弯举", s: "3 × 12–15", rest: "60s", cues: ["掌心相对，像握锤子","手肘固定，身体别晃","左右一起或轮流都行"] }
       ]
     },
     {
-      id: 'd3', name: 'Day 3', title: '肩 + 腿', minutes: '55–65',
+      id: "d3", name: "Day 3", title: "肩 + 腿", minutes: "55–65",
+      warm: ["快走 / 单车 5–8 分钟（腿日热身要更久）","髋关节绕环 + 徒手深蹲 15 次","空杆深蹲 2 组 × 15 次（用轻重量试蹲）","弹力带肩外旋 12 次 × 2"],
+      stretch: ["股四头肌站姿拉伸 30 秒 × 2（手抓脚背，膝盖并拢）","腘绳肌坐姿拉伸 30 秒 × 2（腿伸直，身体前倾够脚尖）","肩部交叉拉伸 30 秒 × 2"],
       exercises: [
-        { n: '坐姿哑铃推举', s: '4 × 8–12', rest: '90–120s', cues: [
-          '背贴紧椅背，肚子收紧',
-          '哑铃放到耳朵两边，手肘稍微朝前',
-          '往上推，手臂别完全伸直'
-        ] },
-        { n: '哑铃侧平举', s: '4 × 12–15', rest: '60–75s', cues: [
-          '用小重量，手肘微弯',
-          '向两边抬到和肩一样高就行',
-          '别耸肩，慢慢放下'
-        ] },
-        { n: '俯身飞鸟 / 面拉', s: '3 × 12–15', rest: '60s', cues: [
-          '上身往前俯 45° 左右，背挺直',
-          '肩胛骨往后夹，用肩后侧发力',
-          '别耸肩，别用斜方肌硬提'
-        ] },
-        { n: '杠铃 / 高脚杯深蹲', s: '4 × 8–12', rest: '120s', cues: [
-          '双脚与肩同宽，脚尖稍朝外',
-          '挺胸收腹，屁股和膝盖一起弯，膝盖对准脚尖',
-          '蹲到大腿接近水平，脚跟踩实'
-        ] },
-        { n: '罗马尼亚硬拉', s: '3 × 10–12', rest: '90–120s', cues: [
-          '屁股往后推，背挺直，膝盖微弯',
-          '铃贴着小腿往下放，大腿后侧有拉伸感',
-          '起身用屁股发力，别弓腰'
-        ] },
-        { n: '腿举', s: '3 × 12–15', rest: '90s', cues: [
-          '脚掌整个踩实，膝盖对准脚尖',
-          '放下来膝盖约 90°，屁股别离开垫子',
-          '往上蹬时膝盖别锁死'
-        ] },
-        { n: '站姿提踵', s: '3 × 15–20', rest: '60s', cues: [
-          '脚尖用力，踮到最高停 1 秒',
-          '慢慢放下，脚跟要低于脚尖',
-          '扶稳器械，身体别前后晃'
-        ] },
-        { n: '平板支撑', s: '3 × 30–60s', rest: '45s', cues: [
-          '手肘在肩膀正下方',
-          '身体一条直线，别翘屁股、别塌腰',
-          '正常呼吸，别憋气'
-        ] }
+        { n: "杠铃 / 高脚杯深蹲", s: "4 × 8–12", rest: "120s", cues: ["双脚与肩同宽，脚尖稍朝外","挺胸收腹，屁股和膝盖一起弯，膝盖对准脚尖","蹲到大腿接近水平，脚跟踩实"] },
+        { n: "罗马尼亚硬拉", s: "3 × 8–12", rest: "90–120s", cues: ["屁股往后推，背挺直，膝盖微弯","铃贴着小腿往下放，大腿后侧有拉伸感","起身用屁股发力，别弓腰"] },
+        { n: "腿举 / 箭步蹲", s: "3 × 10–12", rest: "90s", cues: ["脚掌整个踩实，膝盖对准脚尖","放下来膝盖约 90°，屁股别离开垫子","往上蹬时膝盖别锁死"] },
+        { n: "坐姿腿弯举", s: "3 × 12–15", rest: "60s", cues: ["脚踝勾住滚垫，大腿贴紧座椅","用大腿后侧发力往下压","回去放慢，别让重量砸下来"] },
+        { n: "站姿提踵", s: "3 × 15–20", rest: "45s", cues: ["脚尖用力，踮到最高停 1 秒","慢慢放下，脚跟要低于脚尖","扶稳器械，身体别前后晃"] },
+        { n: "坐姿哑铃推举", s: "4 × 8–12", rest: "90–120s", cues: ["背贴紧椅背，肚子收紧","哑铃放到耳朵两边，手肘稍微朝前","往上推，手臂别完全伸直"] },
+        { n: "哑铃侧平举", s: "3 × 12–15", rest: "60–75s", cues: ["用小重量，手肘微弯","向两边抬到和肩一样高就行","别耸肩，慢慢放下"] },
+        { n: "俯身飞鸟 / 面拉", s: "3 × 12–15", rest: "60s", cues: ["上身往前俯 45° 左右，背挺直","肩胛骨往后夹，用肩后侧发力","别耸肩，别用斜方肌硬提"] }
       ]
     }
   ];
@@ -2759,7 +2739,7 @@ var READ_SOURCES = [
     { type: 'info', icon: '📅', text: '每周练 3 次（如周一 / 三 / 五），每次 45–65 分钟。ACSM 建议新手每周 2–3 次抗阻训练；WHO 建议成年人每周至少 2 天做肌力训练。' },
     { type: 'info', icon: '🪶', text: '新手用「能标准做 8–12 次」的负荷（ACSM 2009）：前 2 周先学动作，宁轻勿假，最后 1–2 次觉得吃力但动作不变形。' },
     { type: 'good', icon: '📈', text: '渐进超负荷：某个动作能标准做到区间上限、还能多做 1–2 次时，下次加 2–10% 负荷（ACSM 2009）。' },
-    { type: 'info', icon: '🧘', text: '先练大肌群 / 多关节动作，再练小肌群 / 单关节动作（ACSM 建议的顺序）；练前热身 5–10 分钟。' },
+    { type: 'info', icon: '🧘', text: '顺序：热身 5–10 分钟（快走/椭圆机 + 动态拉伸 + 轻重量热身组）→ 大肌群/多关节 → 小肌群/单关节 → 拉伸放松 5 分钟（ACSM 顺序建议）。' },
     { type: 'info', icon: '⏱', text: '组间休息：增肌 1–2 分钟，练力量 3–5 分钟（ACSM 2009）。本计划的大复合动作按 90–120 秒、小肌群 60 秒。' },
     { type: 'good', icon: '🚶', text: '每周再加 150–300 分钟中等强度有氧（快走 / 慢跑 / 骑车）或 75–150 分钟高强度（WHO 2020）。' },
     { type: 'good', icon: '🍚', text: '练后 30–60 分钟补 20–30 g 蛋白质 + 一份碳水，顺手记到「记录」页，正好和热量一起算。' }
@@ -2855,10 +2835,21 @@ var READ_SOURCES = [
     }
     return 'd1';
   }
+  // 某一天计划里的动作（用户改过就用改后的，否则用内置）
+  function planExercises(dayId) {
+    var e = state.planEdit || {};
+    if (Object.prototype.hasOwnProperty.call(e, dayId) && Array.isArray(e[dayId])) return e[dayId];
+    return planDay(dayId).exercises;
+  }
+  function isEditedPlan(dayId) {
+    var e = state.planEdit || {};
+    return Object.prototype.hasOwnProperty.call(e, dayId);
+  }
+
   // 某一天实际要练的动作 = 计划里的动作 + 从动作库自选加入的
   function dayExercises(dateStr) {
     var dayId = state.train.calendar[dateStr];
-    var base = dayId ? planDay(dayId).exercises.map(function (ex) {
+    var base = dayId ? planExercises(dayId).map(function (ex) {
       return { n: ex.n, s: ex.s, rest: ex.rest, cues: ex.cues };
     }) : [];
     var extra = (state.train.extra || {})[dateStr] || [];
@@ -3254,6 +3245,8 @@ var READ_SOURCES = [
     });
   }
 
+  var PLAN_EDIT = false;
+
   function renderTrainDay() {
     var t = state.train, key = t.selDate;
     var dayId = t.calendar[key];
@@ -3275,6 +3268,15 @@ var READ_SOURCES = [
       if (k === c.length) doneEx++;
     });
     var isDone = !!t.done[key];
+    // 热身 / 拉伸 勾选状态（按日期）
+    var warmList = (dayId && d.warm) ? d.warm : [];
+    var strList = (dayId && d.stretch) ? d.stretch : [];
+    if (!t.warm) t.warm = {};
+    if (!t.str) t.str = {};
+    var wc = t.warm[key];
+    if (!Array.isArray(wc) || wc.length !== warmList.length) { wc = warmList.map(function () { return false; }); t.warm[key] = wc; }
+    var sc = t.str[key];
+    if (!Array.isArray(sc) || sc.length !== strList.length) { sc = strList.map(function () { return false; }); t.str[key] = sc; }
     var weight = +state.profile.w || 68;
     var lo = Math.round(3.5 * weight * 0.75), hi = Math.round(5.0 * weight * 0.75);
     $('#trainDay').innerHTML =
@@ -3282,6 +3284,10 @@ var READ_SOURCES = [
         (dayId ? '<span>🔥 约 ' + lo + '–' + hi + ' kcal（按 ' + weight + ' kg 估，MET 3.5–5.0）</span>' : '') +
         '<span data-live="counts">已勾 ' + doneCues + '/' + totalCues + ' 条要点（' + doneEx + '/' + exs.length + ' 个动作）</span>' +
         (isDone ? '<span class="pill ok">已完成</span>' : '') + '</div>' +
+      (warmList.length ? '<div class="warmblock"><div class="warmhd">热身 · 必做<span class="wm" data-live="warm">' + wc.filter(Boolean).length + '/' + warmList.length + '</span></div>' +
+        warmList.map(function (x, i) {
+          return '<button type="button" class="wcue" data-b="w" data-i="' + i + '" aria-pressed="' + !!wc[i] + '"><span class="cuedot"></span>' + esc(x) + '</button>';
+        }).join('') + '</div>' : '') +
       '<div class="cuehint">点任意一条要领标记完成（划掉）；点动作左侧方框＝整个动作全勾</div>' +
       exs.map(function (ex, i) {
         var cc = checks[i];
@@ -3295,9 +3301,27 @@ var READ_SOURCES = [
             return '<button type="button" class="cue" data-i="' + i + '" data-cue="' + j + '" aria-pressed="' + ok + '">' +
               '<span class="cuedot"></span>' + esc(ex.cues[j]) + '</button>';
           }).join('') + '</span></span>' +
-          (ex.extra ? '<button type="button" class="exdel" data-i="' + i + '" aria-label="移除自选动作">×</button>' : '') +
+          ((ex.extra || (PLAN_EDIT && dayId)) ? '<button type="button" class="exdel' + (ex.extra ? '' : ' plandel') + '" data-i="' + i + '" aria-label="移除动作">×</button>' : '') +
           '</div>';
       }).join('') +
+      (strList.length ? '<div class="warmblock cool"><div class="warmhd">拉伸放松<span class="wm" data-live="str">' + sc.filter(Boolean).length + '/' + strList.length + '</span></div>' +
+        strList.map(function (x, i) {
+          return '<button type="button" class="wcue" data-b="s" data-i="' + i + '" aria-pressed="' + !!sc[i] + '"><span class="cuedot"></span>' + esc(x) + '</button>';
+        }).join('') + '</div>' : '') +
+      (dayId ? '<div class="planTools">' +
+        '<button type="button" class="iconbtn" id="planEditBtn">' + (PLAN_EDIT ? '完成编辑' : '编辑本日计划') + '</button>' +
+        (isEditedPlan(dayId) ? '<button type="button" class="iconbtn" id="planResetBtn">恢复默认</button>' : '') +
+        '<span class="muted">只影响 ' + esc(d.name) + '，以后每个 ' + esc(d.name) + ' 都按这个走</span>' +
+        '</div>' : '') +
+      (PLAN_EDIT && dayId ? '<div class="planAdd">' +
+        '<select id="planAddSel" aria-label="选择要加入的动作">' +
+          (typeof LIBRARY !== 'undefined' ? LIBRARY.map(function (x) {
+            return '<option value="' + esc(x.id) + '">' + esc(x.part) + ' · ' + esc(x.cn) + '</option>';
+          }).join('') : '') +
+        '</select>' +
+        '<input id="planAddSets" value="3 × 10–12" size="9" aria-label="组数次数">' +
+        '<button type="button" class="iconbtn" id="planAddBtn">＋ 加入计划</button>' +
+        '</div>' : '') +
       '<button class="donebtn' + (isDone ? ' ghost' : '') + '" id="doneBtn">' +
         (isDone ? '已完成 ✓（点此撤销）' : '完成本次训练并记录（已勾 ' + doneCues + '/' + totalCues + ' 条要点）') + '</button>';
 
@@ -3333,12 +3357,68 @@ var READ_SOURCES = [
       row.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleAll(); } };
     });
 
-    $$('#trainDay .exdel').forEach(function (b) {
+    // 热身 / 拉伸 勾选（原地更新）
+    $$('#trainDay .wcue').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var isWarm = b.dataset.b === 'w';
+        var arr = isWarm ? wc : sc;
+        var i = +b.dataset.i;
+        arr[i] = !arr[i];
+        b.setAttribute('aria-pressed', String(arr[i]));
+        var live = $('#trainDay [data-live="' + (isWarm ? 'warm' : 'str') + '"]');
+        if (live) live.textContent = arr.filter(Boolean).length + '/' + arr.length;
+        save();
+      };
+    });
+
+    // 计划编辑：进入/退出、恢复默认、加入动作
+    var peb = $('#planEditBtn');
+    if (peb) peb.onclick = function () { PLAN_EDIT = !PLAN_EDIT; renderTrainDay(); };
+    var prb = $('#planResetBtn');
+    if (prb) prb.onclick = function () {
+      if (state.planEdit) delete state.planEdit[dayId];
+      save(); renderTrain(); toast('已恢复 ' + d.name + ' 的默认计划');
+    };
+    var pab = $('#planAddBtn');
+    if (pab) pab.onclick = function () {
+      var sel = $('#planAddSel');
+      var item = (typeof LIBRARY !== 'undefined' ? LIBRARY : []).filter(function (x) { return String(x.id) === sel.value; })[0];
+      if (!item) return;
+      var list = planExercises(dayId).slice();
+      if (list.length >= 12) { toast('一天最多 12 个动作'); return; }
+      if (list.some(function (x) { return x.n === item.cn; })) { toast('这个动作已经在计划里了'); return; }
+      list.push({
+        n: item.cn,
+        s: safeStr($('#planAddSets').value, 20) || '3 × 10–12',
+        rest: '60–90s',
+        cues: (item.cues || []).slice(0, 3)
+      });
+      state.planEdit[dayId] = list;
+      save(); renderTrain();
+      toast('已加入 ' + d.name + '：' + item.cn);
+    };
+
+    $$('#trainDay .plandel').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var i = +b.dataset.i;
+        var list = planExercises(dayId).slice();
+        if (i < 0 || i >= list.length) return;
+        list.splice(i, 1);
+        state.planEdit[dayId] = list;
+        save(); renderTrain();
+        toast('已从 ' + d.name + ' 移除该动作');
+      };
+    });
+
+    // 只处理「自选动作」的删除；计划动作的删除走 .plandel（两者同一按钮会互相覆盖）
+    $$('#trainDay .exdel:not(.plandel)').forEach(function (b) {
       b.onclick = function (e) {
         e.stopPropagation();
         var i = +b.dataset.i;
         var list = (t.extra && t.extra[key]) || [];
-        var planLen = dayId ? planDay(dayId).exercises.length : 0;
+        var planLen = dayId ? planExercises(dayId).length : 0;
         var idx = i - planLen;
         if (idx >= 0 && idx < list.length) {
           list.splice(idx, 1);
