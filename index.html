@@ -463,6 +463,31 @@ button,.chip,.rrow,.mealseg button,.addbtn,.exrow,.lrow,.libcard,.ttile,.plink{t
 .histrow{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .histrow:last-child{border-bottom:0}
 .histrow .hd{color:var(--ink3);font-size:12px}
+/* ---- 体重台账 / 有氧 / 周复盘 ---- */
+.trendwrap{margin-top:12px}
+.trend{width:100%;height:96px;display:block}
+.trendlg{display:flex;gap:12px;font-size:11.5px;color:var(--ink3);margin-top:4px}
+.trendlg i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.cmp{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.cmprow{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}
+.cmprow b.ok{color:var(--ok)}
+.cmprow b.warn{color:var(--warn)}
+.bodylog{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.blrow{display:flex;gap:10px;align-items:center;font-size:12.5px;padding:3px 0}
+.blrow b{margin-left:auto;font-variant-numeric:tabular-nums}
+.cardioadd{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cardioadd select{flex:1 1 150px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:0 8px;font-size:12.5px;min-width:0}
+.cardioadd input{width:74px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:0 8px;font-size:12.5px}
+.cardlog{margin-top:10px}
+.cdrow{display:flex;gap:10px;align-items:center;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.cdrow b{margin-left:auto;font-variant-numeric:tabular-nums}
+.servq button{border-style:dashed}
+.wk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:620px){.wk{grid-template-columns:1fr 1fr}}
+.wkt{background:linear-gradient(180deg,var(--soft),var(--card));border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.wkt .k{font-size:11px;color:var(--ink3)}
+.wkt .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+.wkt .s{font-size:11.5px;color:var(--ink2)}
 /* ---- 热身 / 拉伸 / 计划编辑 ---- */
 .warmblock{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--brand-soft);border:1px solid rgba(22,163,74,.18)}
 .warmblock.cool{background:var(--soft);border-color:var(--line);margin-top:14px}
@@ -582,7 +607,7 @@ button,.chip,.rrow,.mealseg button,.addbtn,.exrow,.lrow,.libcard,.ttile,.plink{t
 
       <div>
         <div class="card">
-          <h2>今日清单 <span class="r"><button id="clearBtn" style="color:var(--ink3);font-size:12px;padding:3px 2px">清空</button></span></h2>
+          <h2>今日清单 <span class="r"><button id="copyY" style="color:var(--brand);font-size:12px;padding:3px 4px">复制昨天</button><button id="clearBtn" style="color:var(--ink3);font-size:12px;padding:3px 2px">清空</button></span></h2>
           <div id="logList"></div>
         </div>
 
@@ -647,6 +672,10 @@ button,.chip,.rrow,.mealseg button,.addbtn,.exrow,.lrow,.libcard,.ttile,.plink{t
       </div>
       <div>
         <div class="card">
+          <h2>体重台账 <span class="r" id="bodyMeta"></span></h2>
+          <div id="bodyBody"></div>
+        </div>
+        <div class="card">
           <h2>每日能量目标</h2>
           <div class="field" style="max-width:220px">
             <label>目标热量（kcal）</label>
@@ -706,6 +735,7 @@ button,.chip,.rrow,.mealseg button,.addbtn,.exrow,.lrow,.libcard,.ttile,.plink{t
         </div>
       </div>
       <div>
+        <div class="card"><h2>今日有氧 <span class="r" id="cardioMeta"></span></h2><div id="cardioBody"></div></div>
         <div class="card"><h2>训练记录 <span class="r" id="weekCount"></span></h2><div id="trainHistory"></div></div>
         <div class="card"><h2>怎么练（新手版）</h2><div class="tips" id="trainTips"></div>
           <p class="note">动作要领按 ACSM 抗阻训练立场声明 (2009)、WHO 2020 身体活动指南与 NSCA / ExRx 的动作技术标准整理。个体差异大，受伤或不确定时请让教练当面纠正。</p></div>
@@ -802,6 +832,10 @@ button,.chip,.rrow,.mealseg button,.addbtn,.exrow,.lrow,.libcard,.ttile,.plink{t
           <div class="src"><div class="sn">L</div><div class="sb"><b>NSCA · 动作技术资料（Romanian Deadlift 等）</b><br><a href="https://dxpprod.nsca.com/education/articles/kinetic-select/knee-to-toe-squat/" target="_blank" rel="noopener">nsca.com · Kinetic Select</a><br><em>硬拉/深蹲等动作的髋铰链、膝盖对准脚尖等技术要点</em></div></div>
           <div class="src"><div class="sn">M</div><div class="sb"><b>ExRx.net · 动作技术标准库</b><br><a href="https://exrx.net/" target="_blank" rel="noopener">exrx.net</a><br><em>各动作的标准执行要点与常见错误参考</em></div></div>
           <div class="src"><div class="sn">N</div><div class="sb"><b>wger · 开源健身数据库（动作配图）</b><br><a href="https://wger.de" target="_blank" rel="noopener">wger.de</a><br><em>动作库 27 张示意图来自 wger 社区贡献，CC BY-SA 3.0 / 4.0，作者署名见每张图下方</em></div></div>
+        </div>
+        <div class="card">
+          <h2>备份与恢复</h2>
+          <div id="backupBody"></div>
         </div>
         <div class="card">
           <h2>安全与隐私</h2>
@@ -1491,7 +1525,7 @@ var READ_SOURCES = [
   var P_REF = [10, 20], F_REF = [15, 30], C_REF = [55, 75];
   var SPLIT = { p: 15, f: 30, c: 55 };
   var LS = 'calorielens.v1';
-  var BUILD_STAMP = '2026-12-16 20:00';      // 构建时注入，用于确认是不是最新版
+  var BUILD_STAMP = '2026-12-16 20:16';      // 构建时注入，用于确认是不是最新版
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -1675,6 +1709,33 @@ var READ_SOURCES = [
     };
   }
 
+  /** 把一组记录汇总成热量与营养素 */
+  function sumsOf(logs) {
+    var t = { kcal: 0, p: 0, f: 0, c: 0, fib: 0 };
+    (logs || []).forEach(function (l) {
+      var k = (l.g || 0) / 100, p = l.per || {};
+      t.kcal += (p.kcal || 0) * k;
+      t.p += (p.p || 0) * k; t.f += (p.f || 0) * k;
+      t.c += (p.c || 0) * k; t.fib += (p.fib || 0) * k;
+    });
+    return {
+      kcal: Math.round(t.kcal), p: +t.p.toFixed(1), f: +t.f.toFixed(1),
+      c: +t.c.toFixed(1), fib: +t.fib.toFixed(1)
+    };
+  }
+
+  /** Date -> 'YYYY-MM-DD' */
+  function fmtDate(d) {
+    var pad = function (x) { return (x < 10 ? '0' : '') + x; };
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function shiftDate(dateStr, delta) {
+    var d = new Date(dateStr + 'T00:00:00');
+    d.setDate(d.getDate() + delta);
+    return fmtDate(d);
+  }
+
   function defaultState() {
     return {
       date: todayStr(),
@@ -1689,7 +1750,11 @@ var READ_SOURCES = [
       quote: { date: null, shift: 0 },
       pubMode: 'both',
       train: { history: [], checks: {}, calendar: {}, done: {}, extra: {}, warm: {}, str: {}, selDate: null, viewMonth: null },
-      planEdit: {}
+      planEdit: {},
+      daily: {},        // 每天的热量汇总（跨天保留，用于周复盘与理论对比）
+      history: {},      // 每天的食物明细（跨天保留，用于「复制昨天」）
+      body: {},         // 体重 / 腰围 / 体脂：{ 'YYYY-MM-DD': { w, waist, bf } }
+      cardio: {}
     };
   }
   function loadState() {
@@ -1751,6 +1816,66 @@ var READ_SOURCES = [
         }).filter(Boolean);
       });
       m.planEdit = pe;
+
+      // 每日汇总（跨天保留）
+      m.daily = {};
+      var dlimit = 500;
+      Object.keys(typeof s.daily === 'object' && s.daily ? s.daily : {}).forEach(function (k) {
+        if (dlimit-- <= 0) return;
+        var dk = safeDateKey(k);
+        if (!dk) return;
+        var d0 = s.daily[k] || {};
+        m.daily[dk] = {
+          kcal: clampNum(d0.kcal, 0, 8000, 0), p: clampNum(d0.p, 0, 600, 0),
+          f: clampNum(d0.f, 0, 600, 0), c: clampNum(d0.c, 0, 1200, 0),
+          fib: clampNum(d0.fib, 0, 300, 0)
+        };
+      });
+
+      // 每日明细（用于复制昨天）
+      m.history = {};
+      var hlimit = 200;
+      Object.keys(typeof s.history === 'object' && s.history ? s.history : {}).forEach(function (k) {
+        if (hlimit-- <= 0) return;
+        var dk = safeDateKey(k);
+        if (!dk || !Array.isArray(s.history[k])) return;
+        m.history[dk] = s.history[k].slice(0, 200).map(safeLogEntry).filter(Boolean);
+      });
+
+      // 体重台账
+      m.body = {};
+      var blimit = 500;
+      Object.keys(typeof s.body === 'object' && s.body ? s.body : {}).forEach(function (k) {
+        if (blimit-- <= 0) return;
+        var dk = safeDateKey(k);
+        if (!dk) return;
+        var b0 = s.body[k] || {};
+        var w = clampNum(b0.w, 20, 250, 0);
+        if (!(w > 0)) return;
+        m.body[dk] = {
+          w: Math.round(w * 10) / 10,
+          waist: clampNum(b0.waist, 30, 200, 0) || null,
+          bf: clampNum(b0.bf, 3, 60, 0) || null
+        };
+      });
+
+      // 有氧记录
+      m.cardio = {};
+      var climit = 500;
+      Object.keys(typeof s.cardio === 'object' && s.cardio ? s.cardio : {}).forEach(function (k) {
+        if (climit-- <= 0) return;
+        var dk = safeDateKey(k);
+        if (!dk || !Array.isArray(s.cardio[k])) return;
+        m.cardio[dk] = s.cardio[k].slice(0, 30).map(function (c0) {
+          if (!c0 || typeof c0 !== 'object') return null;
+          var nm = safeStr(c0.n, 30);
+          if (!nm) return null;
+          return {
+            n: nm, met: clampNum(c0.met, 1, 20, 3),
+            min: clampNum(c0.min, 1, 600, 0), kcal: clampNum(c0.kcal, 0, 5000, 0)
+          };
+        }).filter(Boolean);
+      });
       m.pubMode = (s.pubMode === 'en' || s.pubMode === 'zh') ? s.pubMode : 'both';
       if (s.quote && typeof s.quote === 'object') {
         m.quote = { date: safeDateKey(s.quote.date), shift: clampNum(s.quote.shift, 0, 200, 0) };
@@ -1836,8 +1961,13 @@ var READ_SOURCES = [
       }
 
       if (m.date !== todayStr()) {
+        // 跨天：把前一天的明细与汇总归档（供「复制昨天」和周复盘用），再开新的一天
+        var oldDate = m.date;
+        if (Array.isArray(m.logs) && m.logs.length) {
+          m.history[oldDate] = m.logs.slice(0, 200);
+          m.daily[oldDate] = sumsOf(m.logs);
+        }
         m.logs = [];
-        m.custom = m.custom;
         m.train.checks = {};
         m.date = todayStr();
         m.newDay = true;
@@ -1853,6 +1983,8 @@ var READ_SOURCES = [
 
   function save() {
     try {
+      // 同步今天的汇总，跨天清零也不会丢历史
+      if (state.daily) state.daily[todayStr()] = sumsOf(state.logs);
       var json = JSON.stringify(state);
       while (json.length > 900000 && state.logs.length > 0) {
         state.logs.shift();
@@ -2069,7 +2201,20 @@ var READ_SOURCES = [
         '<span id="selKcal" style="font-weight:700;font-variant-numeric:tabular-nums">' + fmt(kcalNow) + ' kcal</span>' +
         '<button class="addbtn" id="addBtn"' + (selG > 0 ? '' : ' disabled') + '>+ 加入' + mealLabel(state.meal) + '</button>' +
       '</div>' +
-      '<div class="serv" style="margin-top:8px">' + servs + '<button type="button" data-g="100">100g</button></div>';
+      '<div class="serv" style="margin-top:8px">' + servs + '<button type="button" data-g="100">100g</button></div>' +
+      (function () {
+        var base = (f.serv && f.serv[0] && f.serv[0][1]) ? f.serv[0][1] : 100;
+        var vals = [Math.max(1, Math.round(base * 0.5)), Math.round(base), Math.round(base * 1.5), Math.round(base * 2)];
+        var uniq = [];
+        vals.forEach(function (v) { if (v > 0 && v <= 3000 && uniq.indexOf(v) < 0) uniq.push(v); });
+        var names = ['半份', '一份', '一份半', '两份'];
+        var idx = 0;
+        var btns = uniq.map(function (v) {
+          var label = v === base ? (names[1] + '·' + v + 'g') : (v + 'g');
+          return '<button type="button" data-g="' + v + '">' + label + '</button>';
+        }).join('');
+        return '<div class="serv servq" style="margin-top:6px">' + btns + '</div>';
+      })();
 
     var gin = $('#selG');
     gin.oninput = function () {
@@ -2241,6 +2386,7 @@ var READ_SOURCES = [
       '<span class="mv"><b>' + fmt(t.fib, 1) + '</b> / ' + fmt(tgt / 1000 * 14, 0) + ' g</span></div>';
 
     renderToday();
+    renderCardio();
   }
 
   function todayArticleIndex() {
@@ -2256,7 +2402,8 @@ var READ_SOURCES = [
     if (!el) return;
     var t = totals(), tgt = targetKcal();
     var tdee = calcBMR(state.profile) * (+state.profile.pal || 1.4);
-    var def = tdee - t.kcal;
+    var cardioT = cardioKcal(todayStr());
+    var def = tdee + cardioT - t.kcal;
     var key = todayStr();
     var dayId = state.train.calendar[key];
     var exs = dayExercises(key);
@@ -2268,7 +2415,8 @@ var READ_SOURCES = [
     el.innerHTML =
       '<div class="ttile"><div class="tk">热量</div>' +
         '<div class="tv">' + fmt(t.kcal) + '<small>/ ' + fmt(tgt) + ' kcal</small></div>' +
-        '<div class="ts">' + (def >= 0 ? '今日缺口 −' + fmt(def) : '今日盈余 +' + fmt(-def)) + ' kcal · 达成 ' + pct + '%</div>' +
+        '<div class="ts">' + (def >= 0 ? '今日缺口 −' + fmt(def) : '今日盈余 +' + fmt(-def)) + ' kcal · 达成 ' + pct + '%' +
+          (cardioT ? '（含运动 +' + fmt(cardioT) + '）' : '') + '</div>' +
         '<button type="button" class="iconbtn tbtn" data-go="log">继续记录</button></div>' +
       '<div class="ttile"><div class="tk">训练</div>' +
         '<div class="tv">' + esc(dayLabel) + '</div>' +
@@ -2450,7 +2598,8 @@ var READ_SOURCES = [
     var t = totals();
     var hasLog = state.logs.length > 0;
     var intake = hasLog ? t.kcal : null;
-    var def = hasLog ? tdee - intake : null;
+    var cardio = cardioKcal(todayStr());
+    var def = hasLog ? (tdee + cardio - intake) : null;
     var floor = Math.max(p.sex === 'f' ? 1200 : 1500, bmr);
     var rec500 = Math.max(tdee - 500, floor);
     var goalW = +p.goalW || null;
@@ -2459,7 +2608,7 @@ var READ_SOURCES = [
       '<div class="readout" style="margin-top:0">' +
         '<div class="ro"><div class="rok">每日总消耗 TDEE</div><div class="rov">' + fmt(tdee) + '<small>kcal</small></div></div>' +
         '<div class="ro"><div class="rok">今日摄入</div><div class="rov">' + (hasLog ? fmt(intake) : '—') + '<small>kcal</small></div></div>' +
-        '<div class="ro ' + (def !== null && def >= 0 ? 'hl' : '') + '"><div class="rok">今日缺口</div><div class="rov">' +
+        '<div class="ro ' + (def !== null && def >= 0 ? 'hl' : '') + '"><div class="rok">今日缺口' + (cardio ? '（含运动 +' + fmt(cardio) + '）' : '') + '</div><div class="rov">' +
           (def === null ? '—' : fmt(def)) + '<small>kcal</small></div></div>' +
       '</div>';
 
@@ -3504,11 +3653,11 @@ var READ_SOURCES = [
   function switchTab(name) {
     $$('.tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === name)); });
     $$('.pane').forEach(function (s) { s.classList.toggle('on', s.id === 'pane-' + name); });
-    if (name === 'stats') renderStats();
-    if (name === 'goal') renderGoal();
-    if (name === 'train') renderTrain();
+    if (name === 'stats') { renderStats(); renderWeekCard(); }
+    if (name === 'goal') { renderGoal(); renderBody(); }
+    if (name === 'train') { renderTrain(); renderCardio(); }
     if (name === 'read') renderPeriodicals();
-    if (name === 'about') { renderDataStat(); renderUpdate(); }
+    if (name === 'about') { renderDataStat(); renderUpdate(); renderBackup(); }
   }
 
   /* ---------- 更新说明（网页版自动更新 / 安卓包手动导入） ---------- */
@@ -3550,6 +3699,352 @@ var READ_SOURCES = [
         } catch (e) { done(); }
       };
     }
+  }
+
+  /* ================= 体重台账 / 有氧 / 周复盘 / 备份 ================= */
+
+  var MET_TABLE = [
+    { n: '快走（5–6 km/h）', met: 4.0 }, { n: '散步（3 km/h）', met: 2.8 },
+    { n: '慢跑（8 km/h）', met: 8.3 }, { n: '跑步（10 km/h）', met: 9.8 },
+    { n: '跑步（12 km/h）', met: 11.5 }, { n: '爬坡走 / 坡度走', met: 6.0 },
+    { n: '跳绳（中速）', met: 10.0 }, { n: '爬楼梯', met: 8.8 },
+    { n: '骑行（休闲）', met: 5.8 }, { n: '骑行（较快）', met: 8.0 },
+    { n: '椭圆机', met: 5.0 }, { n: '划船机', met: 7.0 },
+    { n: '游泳（蛙泳休闲）', met: 5.3 }, { n: '游泳（自由泳中速）', met: 8.3 },
+    { n: '羽毛球', met: 5.5 }, { n: '篮球', met: 6.5 }, { n: '足球', met: 7.0 },
+    { n: '乒乓球', met: 4.0 }, { n: '网球', met: 7.3 }, { n: '排球', met: 6.0 },
+    { n: '健身房力量（中等强度）', met: 5.0 }, { n: 'HIIT / 循环训练', met: 8.0 },
+    { n: '跳操 / 舞蹈', met: 5.5 }, { n: '瑜伽', met: 2.5 }
+  ];
+
+  function cardioList(dateStr) { return ((state.cardio || {})[dateStr] || []); }
+  function cardioKcal(dateStr) {
+    return cardioList(dateStr).reduce(function (a, c) { return a + (c.kcal || 0); }, 0);
+  }
+
+  function bodySeries() {
+    var keys = Object.keys(state.body || {}).sort();
+    return keys.map(function (k) { return { d: k, w: state.body[k].w }; });
+  }
+
+  function movingAvg(arr, win) {
+    return arr.map(function (p, i) {
+      var from = Math.max(0, i - win + 1), sum = 0, cnt = 0;
+      for (var j = from; j <= i; j++) { sum += arr[j].w; cnt++; }
+      return { d: p.d, y: sum / cnt };
+    });
+  }
+
+  function svgLine(points, w, h, color, dashed) {
+    if (!points || points.length < 2) return '';
+    var ys = points.map(function (p) { return p.y; });
+    var min = Math.min.apply(null, ys), max = Math.max.apply(null, ys);
+    var pad = Math.max(0.4, (max - min) * 0.2);
+    min -= pad; max += pad;
+    var px = function (i) { return 6 + i * (w - 12) / (points.length - 1); };
+    var py = function (v) { return h - 8 - (v - min) / (max - min) * (h - 16); };
+    var d = points.map(function (p, i) {
+      return (i ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(p.y).toFixed(1);
+    }).join(' ');
+    var dots = points.length <= 40 ? points.map(function (p, i) {
+      return '<circle cx="' + px(i).toFixed(1) + '" cy="' + py(p.y).toFixed(1) + '" r="2" fill="' + color + '"/>';
+    }).join('') : '';
+    return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"'
+      + (dashed ? ' stroke-dasharray="4 3"' : '') + '/>' + dots;
+  }
+
+  /** 理论减重（按累计缺口）与实际体重变化的对比 */
+  function theoriaCompare() {
+    var keys = Object.keys(state.body || {}).sort();
+    if (keys.length < 2) return null;
+    var first = keys[0], last = keys[keys.length - 1];
+    var actual = state.body[first].w - state.body[last].w;      // 正数 = 减了
+    var tdee = calcBMR(state.profile) * (+state.profile.pal || 1.4);
+    var sumDef = 0, days = 0;
+    Object.keys(state.daily || {}).forEach(function (k) {
+      if (k < first || k > last) return;
+      var v = state.daily[k];
+      if (!v || !(v.kcal > 0)) return;
+      days++;
+      sumDef += (tdee - v.kcal);
+    });
+    if (!days) {
+      return { theory: 0, actual: actual, days: 0, note: '这段时间还没有完整的热量记录，暂时无法比较理论值。' };
+    }
+    var theory = sumDef / 7700;
+    var diff = actual - theory;
+    var note = '按 1 kg 体脂 ≈ 7700 kcal 换算，' + days + ' 天有完整记录。';
+    if (Math.abs(diff) >= 0.5) {
+      note += diff > 0
+        ? ' 实际比理论减得更多，可能有额外活动或体重波动。'
+        : ' 实际比理论少：常见原因是摄入被低估（油、酱料、零食）或缺口没真正做到。';
+    } else {
+      note += ' 理论与实际基本吻合，说明这个缺口是有效的。';
+    }
+    return { theory: theory, actual: actual, days: days, note: note };
+  }
+
+  function renderBody() {
+    var box = $('#bodyBody');
+    if (!box) return;
+    var list = bodySeries();
+    var today = state.body[todayStr()];
+    var last = list.length ? list[list.length - 1].w : null;
+    var meta = $('#bodyMeta');
+    if (meta) meta.textContent = last ? ('最新 ' + last + ' kg') : '还没记录';
+
+    var html =
+      '<div class="form" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
+        '<div class="field"><label>体重（kg）</label><input id="bW" type="number" min="20" max="250" step="0.1" value="'
+          + (today ? today.w : (state.profile.w || '')) + '"></div>' +
+        '<div class="field"><label>腰围（cm，可选）</label><input id="bWaist" type="number" min="30" max="200" step="0.5" value="'
+          + (today && today.waist ? today.waist : '') + '"></div>' +
+        '<div class="field"><label>体脂率（%，可选）</label><input id="bBf" type="number" min="3" max="60" step="0.1" value="'
+          + (today && today.bf ? today.bf : '') + '"></div>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' +
+        '<button class="iconbtn" id="bSave" style="width:auto;padding:0 12px;height:32px;font-size:12.5px">保存今天</button>' +
+        (today ? '<button class="iconbtn" id="bDel" style="width:auto;padding:0 12px;height:32px;font-size:12.5px">删除今天的记录</button>' : '') +
+      '</div>';
+
+    if (list.length >= 2) {
+      var recent = list.slice(-30);
+      var ma = movingAvg(recent, 7);
+      html += '<div class="trendwrap">' +
+        '<svg class="trend" viewBox="0 0 320 96" preserveAspectRatio="none" role="img" aria-label="体重趋势">' +
+          svgLine(recent, 320, 96, '#94a3b8', false) + svgLine(ma, 320, 96, '#16a34a', true) +
+        '</svg>' +
+        '<div class="trendlg"><span><i style="background:#94a3b8"></i>每天</span><span><i style="background:#16a34a"></i>7 日均线</span></div>' +
+        '<div class="muted" style="font-size:11.5px">' + recent[0].d.slice(5) + ' → ' + recent[recent.length - 1].d.slice(5)
+          + '，共 ' + recent.length + ' 次记录</div></div>';
+    }
+
+    var cmp = theoriaCompare();
+    if (cmp) {
+      html += '<div class="cmp">' +
+        '<div class="cmprow"><span>理论变化（按累计缺口）</span><b class="' + (cmp.theory >= 0 ? 'ok' : 'warn') + '">'
+          + (cmp.theory >= 0 ? '−' : '+') + Math.abs(cmp.theory).toFixed(2) + ' kg</b></div>' +
+        '<div class="cmprow"><span>实际变化</span><b class="' + (cmp.actual >= 0 ? 'ok' : 'warn') + '">'
+          + (cmp.actual >= 0 ? '−' : '+') + Math.abs(cmp.actual).toFixed(2) + ' kg</b></div>' +
+        '<div class="muted" style="font-size:11.5px;margin-top:4px">' + cmp.note + '</div></div>';
+    }
+
+    if (list.length) {
+      html += '<div class="bodylog">' + list.slice(-6).reverse().map(function (r) {
+        var b = state.body[r.d];
+        return '<div class="blrow"><span>' + r.d.slice(5) + '</span><b>' + r.w + ' kg</b>' +
+          (b.waist ? '<span class="muted">腰围 ' + b.waist + '</span>' : '') +
+          (b.bf ? '<span class="muted">体脂 ' + b.bf + '%</span>' : '') + '</div>';
+      }).join('') + '</div>';
+    }
+
+    box.innerHTML = html;
+
+    var saveBtn = $('#bSave');
+    if (saveBtn) saveBtn.onclick = function () {
+      var w = clampNum($('#bW').value, 20, 250, 0);
+      if (!(w > 0)) { toast('请填写体重'); return; }
+      var waist = clampNum($('#bWaist').value, 30, 200, 0) || null;
+      var bf = clampNum($('#bBf').value, 3, 60, 0) || null;
+      if (!state.body) state.body = {};
+      state.body[todayStr()] = { w: Math.round(w * 10) / 10, waist: waist, bf: bf };
+      state.profile.w = Math.round(w * 10) / 10;      // 体重同时更新到档案，TDEE 跟着变
+      save(); renderBody(); renderGoal(); updateSummary();
+      toast('已记录今天的体重 ' + w + ' kg');
+    };
+    var delBtn = $('#bDel');
+    if (delBtn) delBtn.onclick = function () {
+      if (state.body) delete state.body[todayStr()];
+      save(); renderBody();
+      toast('已删除今天的体重记录');
+    };
+  }
+
+  function renderCardio() {
+    var box = $('#cardioBody');
+    if (!box) return;
+    var list = cardioList(todayStr());
+    var sum = cardioKcal(todayStr());
+    var meta = $('#cardioMeta');
+    if (meta) meta.textContent = sum ? ('今日 ' + sum + ' kcal') : '';
+
+    box.innerHTML =
+      '<div class="cardioadd">' +
+        '<select id="cdSel" aria-label="选择运动">' +
+          MET_TABLE.map(function (m, i) {
+            return '<option value="' + i + '">' + esc(m.n) + '（MET ' + m.met + '）</option>';
+          }).join('') +
+        '</select>' +
+        '<input id="cdMin" type="number" min="1" max="600" step="5" value="30" aria-label="分钟">' +
+        '<span class="muted" style="font-size:12px">分钟</span>' +
+        '<button class="iconbtn" id="cdAdd" style="width:auto;padding:0 12px;height:32px;font-size:12.5px">添加</button>' +
+      '</div>' +
+      (list.length
+        ? '<div class="cardlog">' + list.map(function (c, i) {
+            return '<div class="cdrow"><span>' + esc(c.n) + '</span>' +
+              '<span class="muted">' + c.min + ' 分钟</span><b>' + c.kcal + ' kcal</b>' +
+              '<button type="button" class="exdel cddel" data-i="' + i + '" aria-label="删除">×</button></div>';
+          }).join('') + '</div>'
+        : '<div class="empty" style="padding:14px 8px">今天还没有有氧记录。跑步、跳绳、球类、骑行都能记，会算进今天的缺口。</div>') +
+      '<p class="note">消耗 ≈ MET × 体重(kg) × 小时；MET 值参考《体力活动能量消耗汇编》(Compendium of Physical Activities)，个体差异大，仅作估算。</p>';
+
+    var addBtn = $('#cdAdd');
+    if (addBtn) addBtn.onclick = function () {
+      var idx = +$('#cdSel').value || 0;
+      var m = MET_TABLE[idx];
+      var min = clampNum($('#cdMin').value, 1, 600, 0);
+      if (!m || !(min > 0)) { toast('请填写时长'); return; }
+      var w = +state.profile.w || 68;
+      var kcal = Math.round(m.met * w * (min / 60));
+      if (!state.cardio) state.cardio = {};
+      var key = todayStr();
+      if (!state.cardio[key]) state.cardio[key] = [];
+      if (state.cardio[key].length >= 30) { toast('今天的有氧记录最多 30 条'); return; }
+      state.cardio[key].push({ n: m.n, met: m.met, min: min, kcal: kcal });
+      save(); renderCardio(); renderToday(); renderGoal(); renderStats();
+      toast('已记录 ' + m.n + ' ' + min + ' 分钟，约 ' + kcal + ' kcal');
+    };
+    $$('#cardioBody .cddel').forEach(function (b) {
+      b.onclick = function () {
+        var i = +b.dataset.i;
+        var key = todayStr();
+        var arr = state.cardio[key] || [];
+        arr.splice(i, 1);
+        if (!arr.length) delete state.cardio[key];
+        save(); renderCardio(); renderToday(); renderGoal(); renderStats();
+        toast('已删除该条有氧记录');
+      };
+    });
+  }
+
+  /** 近 7 天复盘 */
+  function weekReview() {
+    var today = todayStr();
+    var days = [];
+    for (var i = 6; i >= 0; i--) days.push(shiftDate(today, -i));
+    var tdee = calcBMR(state.profile) * (+state.profile.pal || 1.4);
+    var rec = 0, sumKcal = 0, sumDef = 0, cardioSum = 0;
+    days.forEach(function (k) {
+      var d = state.daily[k];
+      if (d && d.kcal > 0) { rec++; sumKcal += d.kcal; sumDef += (tdee - d.kcal); }
+      cardioSum += cardioKcal(k);
+    });
+    var trainN = days.filter(function (k) { return state.train.done[k]; }).length;
+    var streak = 0;
+    for (var j = 0; j < 400; j++) {
+      var k2 = shiftDate(today, -j);
+      var has = (state.daily[k2] && state.daily[k2].kcal > 0) || (j === 0 && state.logs.length > 0);
+      if (has) streak++; else break;
+    }
+    var weights = days.map(function (k) { return state.body[k]; }).filter(Boolean);
+    var dW = weights.length >= 2 ? (weights[0].w - weights[weights.length - 1].w) : null;
+    return {
+      rec: rec, avgKcal: rec ? sumKcal / rec : 0, avgDef: rec ? sumDef / rec : 0,
+      trainN: trainN, cardio: cardioSum, dW: dW, streak: streak
+    };
+  }
+
+  function renderWeekCard() {
+    var sb = $('#statsBody');
+    if (!sb) return;
+    var old = sb.querySelector('.weekcard');
+    if (old) old.parentNode.removeChild(old);
+    var w = weekReview();
+    var el = document.createElement('div');
+    el.className = 'card weekcard';
+    el.innerHTML =
+      '<h2>近 7 天复盘 <span class="r">' + (w.streak ? '连续记录 ' + w.streak + ' 天' : '') + '</span></h2>' +
+      '<div class="wk">' +
+        '<div class="wkt"><div class="k">平均摄入</div><div class="v">' + (w.rec ? fmt(w.avgKcal) : '—') + '</div><div class="s">目标 ' + fmt(targetKcal()) + ' kcal</div></div>' +
+        '<div class="wkt"><div class="k">平均缺口</div><div class="v">' + (w.rec ? fmt(w.avgDef) : '—') + '</div><div class="s">kcal / 天</div></div>' +
+        '<div class="wkt"><div class="k">训练</div><div class="v">' + w.trainN + ' 次</div><div class="s">力量训练打卡</div></div>' +
+        '<div class="wkt"><div class="k">有氧消耗</div><div class="v">' + fmt(w.cardio) + '</div><div class="s">kcal</div></div>' +
+        '<div class="wkt"><div class="k">记录天数</div><div class="v">' + w.rec + '/7</div><div class="s">有完整记录</div></div>' +
+        '<div class="wkt"><div class="k">体重变化</div><div class="v">' + (w.dW === null ? '—' : (w.dW >= 0 ? '−' : '+') + Math.abs(w.dW).toFixed(1) + ' kg') + '</div><div class="s">' + (w.dW === null ? '体重记录不足' : '7 天内') + '</div></div>' +
+      '</div>';
+    sb.insertBefore(el, sb.firstChild);
+  }
+
+  /* ---------- 备份与恢复 ---------- */
+  function downloadText(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+    } catch (e) {
+      var a2 = document.createElement('a');
+      a2.href = 'data:' + mime + ';charset=utf-8,' + encodeURIComponent(text);
+      a2.download = name;
+      document.body.appendChild(a2); a2.click(); document.body.removeChild(a2);
+    }
+  }
+
+  function exportBackup() {
+    var payload = { app: '顾梓浩的奇思妙想', v: 1, exportedAt: new Date().toISOString(), state: state };
+    downloadText('奇思妙想-备份-' + todayStr() + '.json', JSON.stringify(payload), 'application/json');
+    toast('备份已导出，请保存好这个 JSON 文件');
+  }
+
+  function importBackup(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var obj;
+      try { obj = JSON.parse(String(fr.result)); } catch (e) { toast('文件解析失败，不是有效的备份'); return; }
+      var st = (obj && obj.state) ? obj.state : obj;
+      if (!st || typeof st !== 'object' || !Array.isArray(st.logs)) { toast('这不是本站的备份文件'); return; }
+      if (!window.confirm('导入会覆盖当前所有数据（记录、体重、训练计划、自定义食物）。确定继续吗？')) return;
+      try {
+        localStorage.setItem(LS, JSON.stringify(st));
+        toast('已导入，正在重新载入…');
+        setTimeout(function () { location.reload(); }, 600);
+      } catch (e) {
+        toast('导入失败：' + e.message);
+      }
+    };
+    fr.readAsText(file, 'utf-8');
+  }
+
+  function renderBackup() {
+    var box = $('#backupBody');
+    if (!box) return;
+    var days = Object.keys(state.daily || {}).length;
+    box.innerHTML =
+      '<p class="note">备份包含：饮食记录与每日汇总、体重台账、有氧记录、训练计划与打卡、自定义食物。<b>换手机、清缓存、卸载前务必先导出。</b></p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+        '<button class="iconbtn" id="bkExp" style="width:auto;padding:0 12px;height:34px;font-size:12.5px">导出备份（JSON）</button>' +
+        '<button class="iconbtn" id="bkImp" style="width:auto;padding:0 12px;height:34px;font-size:12.5px">导入备份</button>' +
+        '<input id="bkFile" type="file" accept=".json,application/json" hidden>' +
+      '</div>' +
+      '<p class="muted" style="margin-top:8px;font-size:11.5px">当前：今天 ' + state.logs.length
+        + ' 条记录，共 ' + days + ' 天有汇总</p>';
+    var e = $('#bkExp'), i = $('#bkImp'), fi = $('#bkFile');
+    if (e) e.onclick = exportBackup;
+    if (i) i.onclick = function () { fi.click(); };
+    if (fi) fi.onchange = function (ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (file) importBackup(file);
+      ev.target.value = '';
+    };
+  }
+
+  /* ---------- 复制昨天 ---------- */
+  function copyYesterday() {
+    var y = shiftDate(todayStr(), -1);
+    var list = (state.history || {})[y] || [];
+    if (!list.length) { toast('昨天没有记录，没法复制'); return; }
+    if (state.logs.length && !window.confirm('今天已有 ' + state.logs.length + ' 条记录，还要把昨天的 ' + list.length + ' 条加进来吗？')) return;
+    list.forEach(function (l, i) {
+      state.logs.push({
+        uid: 'u' + Date.now().toString(36) + i,
+        src: l.src, name: l.name, cat: l.cat, g: l.g, meal: l.meal, per: l.per
+      });
+    });
+    if (state.logs.length > 400) state.logs.splice(0, state.logs.length - 400);
+    save(); renderLog(); updateSummary(); renderStats(); renderToday();
+    toast('已复制昨天的 ' + list.length + ' 条记录');
   }
 
   function exportCSV() {
@@ -3651,6 +4146,8 @@ var READ_SOURCES = [
         if (first) first.click();
       }
     };
+    var copyYB = $('#copyY');
+    if (copyYB) copyYB.onclick = function () { copyYesterday(); };
     $('#clearBtn').onclick = function () {
       if (!state.logs.length) { toast('今天还没有记录'); return; }
       if (confirm('清空今天的所有记录？')) {
