@@ -862,6 +862,15 @@ button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none;transform:none;fi
   button:active,.exrow:active,.lrow:active,.libcard:active,.wcue:active,.sl:active{background:var(--brand-soft)}
 }
 
+/* ---- 每日一句自定义 ---- */
+.modalCard textarea,.modalCard input[type=text],.modalCard select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:9px 11px;font-size:13px;color:var(--ink);outline:none}
+.modalCard textarea{resize:vertical;min-height:62px;line-height:1.55;font:inherit}
+.modalCard textarea:focus,.modalCard input[type=text]:focus,.modalCard select:focus{border-color:var(--brand);background:var(--card)}
+.qchk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);margin-top:12px;cursor:pointer}
+.qchk input{width:16px;height:16px}
+.qbgprev{height:70px;border-radius:10px;border:1px solid var(--line);margin-top:8px;background:#0b1117 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:12px;color:rgba(255,255,255,.82);overflow:hidden}
+.iconPrev{width:72px;height:72px;border-radius:18px;border:1px solid var(--line);overflow:hidden;background:var(--soft);display:grid;place-items:center}
+.iconPrev img{width:100%;height:100%;object-fit:cover;display:block}
 /* ---- 按钮风格弹层 ---- */
 .modal{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.45);display:grid;place-items:center;padding:16px}
 .modal[hidden]{display:none}
@@ -1069,6 +1078,7 @@ button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none;transform:none;fi
       <span class="qmark" aria-hidden="true">“</span>
       <div class="qbody"><div class="qtext" id="quoteText"></div><div class="qfrom" id="quoteFrom"></div></div>
       <button type="button" class="iconbtn qbtn" id="quoteRefresh" title="换一句">换一句</button>
+      <button type="button" class="iconbtn qbtn" id="quoteCustom" title="自定义每日一句">编辑</button>
       </div>
       <div class="grid2">
       <div>
@@ -1178,6 +1188,14 @@ button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none;transform:none;fi
           <div id="btnStyleBody"></div>
         </div>
         <div class="card">
+          <h2>每日一句 <span class="r" id="quoteMeta"></span></h2>
+          <div id="quoteSetBody"></div>
+        </div>
+        <div class="card">
+          <h2>桌面图标 <span class="r" id="iconMeta"></span></h2>
+          <div id="iconBody"></div>
+        </div>
+        <div class="card">
           <h2>文献与数据源</h2>
           <div class="src"><div class="sn">A</div><div class="sb"><b>WHO · Healthy diet（健康饮食实况报道）</b><br><a href="https://www.who.int/news-room/fact-sheets/detail/healthy-diet" target="_blank" rel="noopener">who.int/news-room/fact-sheets/detail/healthy-diet</a><br><em>脂肪 &lt;30%E、游离糖 &lt;10%E、盐 &lt;5 g、蔬果 ≥400 g、2000 kcal 参考值</em></div></div>
           <div class="src"><div class="sn">B</div><div class="sb"><b>FAO/WHO/UNU · Human Energy Requirements (2004)</b><br><a href="https://www.fao.org/4/y5686e/y5686e00.htm" target="_blank" rel="noopener">fao.org/4/y5686e</a><br><em>能量需要量 = BMR × PAL，PAL 分级（1.40–1.69 / 1.70–1.99 / 2.00–2.40）</em></div></div>
@@ -1223,6 +1241,37 @@ button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none;transform:none;fi
     </p>
   </section>
 
+</div>
+<div class="modal" id="quoteModal" hidden role="dialog" aria-modal="true" aria-label="自定义每日一句">
+  <div class="modalCard">
+    <div class="modalHead"><b>每日一句 · 自定义</b>
+      <button type="button" class="iconbtn" id="quoteClose" aria-label="关闭">×</button>
+    </div>
+    <div class="field"><label for="qText">文案（留空 = 每天自动轮换内置句子）</label>
+      <textarea id="qText" rows="2" maxlength="80" placeholder="比如：自律给我自由"></textarea>
+    </div>
+    <div class="field" style="margin-top:10px"><label for="qFrom">出处</label>
+      <input id="qFrom" type="text" maxlength="30" placeholder="比如：顾梓浩 / 某本书">
+    </div>
+    <div class="field" style="margin-top:10px"><label for="qPick">从内置句子里选（可选）</label>
+      <select id="qPick"></select>
+    </div>
+    <div class="field" style="margin-top:10px"><label>背景</label>
+      <div class="serv" id="qBgBtns">
+        <button type="button" data-bgmode="default">默认图片</button>
+        <button type="button" data-bgmode="plain">纯色</button>
+        <button type="button" data-bgmode="pick">上传图片</button>
+      </div>
+      <div class="qbgprev" id="qBgPrev">默认背景</div>
+      <input id="qBgFile" type="file" accept="image/*" hidden>
+    </div>
+    <label class="qchk"><input type="checkbox" id="qHide"> 在训练页隐藏这张卡片</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <button type="button" class="donebtn" id="qSave" style="width:auto;margin:0;padding:10px 20px">保存</button>
+      <button type="button" class="iconbtn" id="qReset" style="width:auto;padding:0 12px;height:36px">恢复默认</button>
+      <button type="button" class="iconbtn" id="qCancel" style="width:auto;padding:0 12px;height:36px">取消</button>
+    </div>
+  </div>
 </div>
 <div class="modal" id="styleModal" hidden role="dialog" aria-modal="true" aria-label="按钮风格">
   <div class="modalCard">
@@ -1894,7 +1943,7 @@ var READ_SOURCES = [
   var P_REF = [10, 20], F_REF = [15, 30], C_REF = [55, 75];
   var SPLIT = { p: 15, f: 30, c: 55 };
   var LS = 'calorielens.v1';
-  var BUILD_STAMP = '2026-12-16 21:17';      // 构建时注入，用于确认是不是最新版
+  var BUILD_STAMP = '2026-12-16 21:21';      // 构建时注入，用于确认是不是最新版
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -2117,9 +2166,11 @@ var READ_SOURCES = [
       freq: {},
       planDay: null,
       quote: { date: null, shift: 0 },
+      quoteCustom: { text: '', from: '', bg: '', hide: false },   // 每日一句自定义：文案/出处/背景/是否隐藏
       pubMode: 'both',
       btnStyle: 'brutal',        // 默认：Neo-brutalism（第 4 个风格）
       btnStyleChosen: false,
+      iconCustom: '',            // 自定义桌面图标（data URI）
       train: { history: [], checks: {}, calendar: {}, done: {}, extra: {}, warm: {}, str: {}, selDate: null, viewMonth: null },
       planEdit: {},
       daily: {},        // 每天的热量汇总（跨天保留，用于周复盘与理论对比）
@@ -2250,9 +2301,22 @@ var READ_SOURCES = [
       m.pubMode = (s.pubMode === 'en' || s.pubMode === 'zh') ? s.pubMode : 'both';
       var validBtn = ['ios', 'material', 'bootstrap', 'brutal', 'fluent', 'clay'];
       m.btnStyleChosen = !!s.btnStyleChosen;
+      m.iconCustom = (typeof s.iconCustom === 'string' && s.iconCustom.indexOf('data:image/') === 0 && s.iconCustom.length < 500000) ? s.iconCustom : '';
       m.btnStyle = (m.btnStyleChosen && validBtn.indexOf(s.btnStyle) >= 0) ? s.btnStyle : 'brutal';
       if (s.quote && typeof s.quote === 'object') {
         m.quote = { date: safeDateKey(s.quote.date), shift: clampNum(s.quote.shift, 0, 200, 0) };
+      }
+      if (s.quoteCustom && typeof s.quoteCustom === 'object') {
+        var qc0 = s.quoteCustom;
+        var bg0 = (typeof qc0.bg === 'string') ? qc0.bg : '';
+        if (bg0 !== 'plain' && bg0.indexOf('data:image/') !== 0) bg0 = '';
+        if (bg0.length > 700000) bg0 = '';
+        m.quoteCustom = {
+          text: safeStr(qc0.text, 80),
+          from: safeStr(qc0.from, 30),
+          bg: bg0,
+          hide: !!qc0.hide
+        };
       }
 
       if (s.train && typeof s.train === 'object') {
@@ -3314,8 +3378,31 @@ var READ_SOURCES = [
     { t: '没有比运动更接近「活得久、活得好」的处方。', s: '佚名' }
   ];
 
+  function applyQuoteBg(card, bg) {
+    if (!card) return;
+    if (bg === 'plain') { card.style.backgroundImage = 'none'; card.style.background = '#0b1117'; }
+    else if (bg && bg.indexOf('data:image/') === 0) { card.style.background = '#0b1117'; card.style.backgroundImage = 'url("' + bg + '")'; card.style.backgroundSize = 'cover'; card.style.backgroundPosition = 'center 35%'; card.style.backgroundRepeat = 'no-repeat'; }
+    else { card.style.background = ''; card.style.backgroundImage = ''; }
+  }
+
   function renderQuote() {
     var today = todayStr();
+    var card = $('#quoteCard');
+    var qc = state.quoteCustom || {};
+    if (qc.hide) { if (card) card.hidden = true; return; }
+    if (card) card.hidden = false;
+    applyQuoteBg(card, qc.bg || '');
+
+    // 自定义文案优先；留空则走内置轮换
+    if (qc.text) {
+      $('#quoteText').textContent = '“' + qc.text + '”';
+      $('#quoteFrom').textContent = qc.from ? ('—— ' + qc.from) : '';
+      var rb = $('#quoteRefresh');
+      if (rb) rb.style.display = 'none';
+      return;
+    }
+    var rb2 = $('#quoteRefresh');
+    if (rb2) rb2.style.display = '';
     if (!state.quote || state.quote.date !== today) { state.quote = { date: today, shift: 0 }; save(); }
     var base = new Date(today + 'T00:00:00');
     var doy = Math.floor((base - new Date(base.getFullYear(), 0, 0)) / 864e5);
@@ -3324,7 +3411,7 @@ var READ_SOURCES = [
     var q = QUOTES[idx];
     $('#quoteText').textContent = '“' + q.t + '”';
     $('#quoteFrom').textContent = '—— ' + q.s;
-    $('#quoteRefresh').onclick = function () {
+    if (rb2) rb2.onclick = function () {
       state.quote.shift = (state.quote.shift + 1) % n;
       save(); renderQuote();
     };
@@ -4066,6 +4153,222 @@ var READ_SOURCES = [
     if (m) m.hidden = true;
   }
 
+  /* ---------- 每日一句自定义 ---------- */
+  var QBG_TEMP = '';
+  function qbgHint() {
+    var prev = $('#qBgPrev');
+    if (!prev) return;
+    if (QBG_TEMP === 'plain') { prev.style.backgroundImage = 'none'; prev.style.background = '#0b1117'; prev.textContent = '纯色（深色）'; }
+    else if (QBG_TEMP && QBG_TEMP.indexOf('data:image/') === 0) { prev.style.background = '#0b1117'; prev.style.backgroundImage = 'url("' + QBG_TEMP + '")'; prev.style.backgroundSize = 'cover'; prev.style.backgroundPosition = 'center'; prev.style.backgroundRepeat = 'no-repeat'; prev.textContent = ''; }
+    else { prev.style.backgroundImage = ''; prev.style.background = '#0b1117'; prev.textContent = '默认背景'; }
+    $$('#qBgBtns button').forEach(function (b) {
+      var mode = b.dataset.bgmode;
+      var on = (mode === 'default' && !QBG_TEMP) || (mode === 'plain' && QBG_TEMP === 'plain') || (mode === 'pick' && QBG_TEMP && QBG_TEMP.indexOf('data:image/') === 0);
+      b.setAttribute('aria-pressed', String(!!on));
+    });
+  }
+
+  function openQuoteCustom() {
+    var qc = state.quoteCustom || {};
+    var m = $('#quoteModal');
+    if (!m) return;
+    $('#qText').value = qc.text || '';
+    $('#qFrom').value = qc.from || '';
+    $('#qHide').checked = !!qc.hide;
+    QBG_TEMP = qc.bg || '';
+    // 下拉：内置句子
+    var sel = $('#qPick');
+    sel.innerHTML = '<option value="">— 自己写 —</option>' + QUOTES.map(function (q, i) {
+      return '<option value="' + i + '">' + esc(q.t.length > 22 ? q.t.slice(0, 22) + '…' : q.t) + ' — ' + esc(q.s) + '</option>';
+    }).join('');
+    sel.value = '';
+    qbgHint();
+    m.hidden = false;
+  }
+  function closeQuoteCustom() {
+    var m = $('#quoteModal');
+    if (m) m.hidden = true;
+  }
+  function saveQuoteCustom() {
+    var text = safeStr($('#qText').value, 80).trim();
+    var from = safeStr($('#qFrom').value, 30).trim();
+    var bg = QBG_TEMP || '';
+    if (bg.length > 700000) { toast('背景图太大了，换一张小一点的'); return; }
+    state.quoteCustom = { text: text, from: from, bg: bg, hide: $('#qHide').checked };
+    save();
+    renderQuote();
+    renderQuoteSettings();
+    closeQuoteCustom();
+    toast(text ? '每日一句已改成你的文案' : '每日一句已恢复自动轮换');
+  }
+  function resetQuoteCustom() {
+    state.quoteCustom = { text: '', from: '', bg: '', hide: false };
+    save(); renderQuote(); renderQuoteSettings(); closeQuoteCustom();
+    toast('已恢复默认每日一句');
+  }
+
+  /** 把用户选的图片压成小图（data URI） */
+  function fileToImageData(file, maxSide, quality, cb) {
+    if (!file || !/^image\//.test(file.type || '')) { toast('请选择一张图片'); return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, maxSide / Math.max(img.width, img.height));
+        var w = Math.max(1, Math.round(img.width * s));
+        var h = Math.max(1, Math.round(img.height * s));
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        var out = cv.toDataURL('image/jpeg', quality || 0.78);
+        if (out.length > 650000) { toast('图片太大了，换一张小一点的'); return; }
+        cb(out);
+      };
+      img.onerror = function () { toast('这张图片打不开'); };
+      img.src = String(fr.result);
+    };
+    fr.readAsDataURL(file);
+  }
+
+  function renderQuoteSettings() {
+    var box = $('#quoteSetBody');
+    if (!box) return;
+    var qc = state.quoteCustom || {};
+    var meta = $('#quoteMeta');
+    if (meta) meta.textContent = qc.hide ? '已隐藏' : (qc.text ? '自定义' : '自动轮换');
+    box.innerHTML =
+      '<p class="note">' + (qc.text ? '当前用的是你自定义的文案。' : '当前每天自动换一句。') +
+      (qc.bg === 'plain' ? ' 背景：纯色。' : (qc.bg ? ' 背景：你自己的图片。' : ' 背景：默认图片。')) +
+      (qc.hide ? ' <b>目前已在训练页隐藏。</b>' : '') + '</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+        '<button type="button" class="iconbtn" id="quoteSetEdit" style="width:auto;padding:0 12px;height:34px;font-size:12.5px">自定义文案和背景</button>' +
+        '<button type="button" class="iconbtn" id="quoteSetToggle" style="width:auto;padding:0 12px;height:34px;font-size:12.5px">' + (qc.hide ? '在训练页显示' : '在训练页隐藏') + '</button>' +
+      '</div>';
+    $('#quoteSetEdit').onclick = openQuoteCustom;
+    $('#quoteSetToggle').onclick = function () {
+      state.quoteCustom = state.quoteCustom || { text: '', from: '', bg: '', hide: false };
+      state.quoteCustom.hide = !state.quoteCustom.hide;
+      save(); renderQuote(); renderQuoteSettings();
+      toast(state.quoteCustom.hide ? '已隐藏每日一句卡片' : '已显示每日一句卡片');
+    };
+  }
+
+  /* ---------- 自定义桌面图标 ---------- */
+  var DEFAULT_ICON = '';
+  function applyIconCustom() {
+    var cur = state.iconCustom || '';
+    var src = cur || DEFAULT_ICON;
+    if (!src) return;
+    var logo = $('#brandLogo');
+    if (logo) logo.src = src;
+    var link = document.querySelector('link[rel="icon"]');
+    if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link); }
+    link.href = src;
+  }
+
+  function fileToIconData(file, cb) {
+    if (!file || !/^image\//.test(file.type || '')) { toast('请选择一张图片'); return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var side = Math.min(img.width, img.height);
+        var sx = (img.width - side) / 2, sy = (img.height - side) / 2;
+        var cv = document.createElement('canvas');
+        cv.width = 192; cv.height = 192;
+        cv.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, 192, 192);
+        var out = cv.toDataURL('image/png');
+        if (out.length > 400000) { toast('图片太大了，换一张试试'); return; }
+        cb(out);
+      };
+      img.onerror = function () { toast('这张图片打不开'); };
+      img.src = String(fr.result);
+    };
+    fr.readAsDataURL(file);
+  }
+
+  function currentIconPngUrl(size) {
+    var src = state.iconCustom || DEFAULT_ICON || '';
+    return new Promise(function (resolve) {
+      if (!src) { resolve(''); return; }
+      var img = new Image();
+      img.onload = function () {
+        var cv = document.createElement('canvas');
+        cv.width = size; cv.height = size;
+        var side = Math.min(img.width, img.height);
+        cv.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+        resolve(cv.toDataURL('image/png'));
+      };
+      img.onerror = function () { resolve(''); };
+      img.src = src;
+    });
+  }
+
+  function renderIconSettings() {
+    var box = $('#iconBody');
+    if (!box) return;
+    var cur = state.iconCustom || '';
+    var meta = $('#iconMeta');
+    if (meta) meta.textContent = cur ? '自定义' : '默认头像';
+    var bridge = window.AndroidBridge;
+    var canPin = bridge && typeof bridge.pinIcon === 'function';
+    box.innerHTML =
+      '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">' +
+        '<div class="iconPrev"><img id="iconPrevImg" alt="桌面图标预览" src="' + (cur || DEFAULT_ICON) + '"></div>' +
+        '<div style="flex:1;min-width:200px">' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            '<button type="button" class="iconbtn" id="iconPick" style="width:auto;padding:0 12px;height:34px;font-size:12.5px">选择图片</button>' +
+            '<button type="button" class="iconbtn" id="iconDef" style="width:auto;padding:0 12px;height:34px;font-size:12.5px">用默认头像</button>' +
+            '<button type="button" class="iconbtn" id="iconDl" style="width:auto;padding:0 12px;height:34px;font-size:12.5px">下载 PNG</button>' +
+            (canPin ? '<button type="button" class="iconbtn" id="iconPin" style="width:auto;padding:0 12px;height:34px;font-size:12.5px">放到桌面</button>' : '') +
+            '<input id="iconFile" type="file" accept="image/*" hidden>' +
+          '</div>' +
+          '<p class="note">' + (canPin
+            ? '安卓安装包：选一张图 → 点「放到桌面」→ 系统弹窗点「添加」，桌面会出现带这张图的快捷方式，点它直接进 App。<br>（应用本身的图标是打包时固定的，安卓不允许运行时改；所以用"桌面快捷方式"来实现自定义图标。）'
+            : '网页版：可以换 App 内头像并下载 PNG；但已经添加到主屏幕的图标是由浏览器固定的，网页无法替换。') +
+          '</p>' +
+        '</div>' +
+      '</div>';
+
+    var fi = $('#iconFile');
+    $('#iconPick').onclick = function () { fi.click(); };
+    fi.onchange = function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      fileToIconData(file, function (data) {
+        state.iconCustom = data;
+        save(); applyIconCustom(); renderIconSettings();
+        toast('图标已更新');
+      });
+      e.target.value = '';
+    };
+    $('#iconDef').onclick = function () {
+      state.iconCustom = '';
+      save(); applyIconCustom(); renderIconSettings();
+      toast('已恢复默认头像');
+    };
+    $('#iconDl').onclick = function () {
+      currentIconPngUrl(512).then(function (dataUrl) {
+        if (!dataUrl) { toast('没有可下载的图标'); return; }
+        var a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = '奇思妙想-图标.png';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        toast('图标已下载');
+      });
+    };
+    var pin = $('#iconPin');
+    if (pin) pin.onclick = function () {
+      currentIconPngUrl(192).then(function (dataUrl) {
+        if (!dataUrl) { toast('没有可用的图标'); return; }
+        try {
+          bridge.pinIcon(dataUrl.split(',')[1], '奇思妙想');
+          toast('已请求放到桌面，请在弹出的窗口点「添加」');
+        } catch (e) { toast('放到桌面失败：' + e.message); }
+      });
+    };
+  }
+
   function applyBtnStyle() {
     document.documentElement.setAttribute('data-btn', state.btnStyle || 'ios');
   }
@@ -4120,7 +4423,7 @@ var READ_SOURCES = [
     if (name === 'goal') { renderGoal(); renderBody(); }
     if (name === 'train') { renderTrain(); renderCardio(); }
     if (name === 'read') renderPeriodicals();
-    if (name === 'about') { renderDataStat(); renderUpdate(); renderBackup(); renderBtnStyle(); }
+    if (name === 'about') { renderDataStat(); renderUpdate(); renderBackup(); renderBtnStyle(); renderQuoteSettings(); renderIconSettings(); }
   }
 
   /* ---------- 更新说明（网页版自动更新 / 安卓包手动导入） ---------- */
@@ -4586,6 +4889,49 @@ var READ_SOURCES = [
     $$('#artModeSeg button').forEach(function (b) {
       b.onclick = function () { setArtMode(b.dataset.m); };
     });
+    // 每日一句自定义
+    var qcBtn = $('#quoteCustom');
+    if (qcBtn) qcBtn.onclick = function () { openQuoteCustom(); };
+    var qClose = $('#quoteClose');
+    if (qClose) qClose.onclick = function () { closeQuoteCustom(); };
+    var qCancel = $('#qCancel');
+    if (qCancel) qCancel.onclick = function () { closeQuoteCustom(); };
+    var qSave = $('#qSave');
+    if (qSave) qSave.onclick = function () { saveQuoteCustom(); };
+    var qReset = $('#qReset');
+    if (qReset) qReset.onclick = function () { resetQuoteCustom(); };
+    var qPick = $('#qPick');
+    if (qPick) qPick.onchange = function () {
+      var i = +qPick.value;
+      if (qPick.value === '' || isNaN(i)) return;
+      var q = QUOTES[i];
+      if (q) { $('#qText').value = q.t; $('#qFrom').value = q.s; }
+    };
+    $$('#qBgBtns [data-bgmode]').forEach(function (b) {
+      b.onclick = function () {
+        if (b.dataset.bgmode === 'default') { QBG_TEMP = ''; qbgHint(); }
+        else if (b.dataset.bgmode === 'plain') { QBG_TEMP = 'plain'; qbgHint(); }
+        else { var fi = $('#qBgFile'); if (fi) fi.click(); }
+      };
+    });
+    var qBgFile = $('#qBgFile');
+    if (qBgFile) qBgFile.onchange = function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      fileToImageData(file, 900, 0.75, function (data) {
+        QBG_TEMP = data;
+        qbgHint();
+        toast('背景图已就绪，点保存生效');
+      });
+      e.target.value = '';
+    };
+    var qModal = $('#quoteModal');
+    if (qModal) qModal.onclick = function (e) { if (e.target === qModal) closeQuoteCustom(); };
+    // 点击卡片上的编辑也走弹层
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closeQuoteCustom(); closeStyleModal(); }
+    });
+
     var sBtn = $('#styleBtn');
     if (sBtn) sBtn.onclick = function () { openStyleModal(); };
     var sClose = $('#styleClose');
@@ -4689,7 +5035,9 @@ var READ_SOURCES = [
 
   /* ================= 启动 ================= */
   document.body.insertAdjacentHTML('afterbegin', ICON_SPRITE);   // 内联 SVG 雪碧图（Twemoji, CC-BY-4.0）
+  (function () { var lg = document.getElementById('brandLogo'); if (lg) DEFAULT_ICON = lg.getAttribute('src') || ''; })();
   applyTheme();
+  applyIconCustom();
   applyBtnStyle();
   renderMealSeg();
   renderCats();
