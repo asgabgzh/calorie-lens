@@ -354,6 +354,13 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .trshow{margin:10px 0;padding:7px 12px;border-radius:9px;border:1px solid var(--brand);color:var(--brand);font-size:12.5px;font-weight:600;background:var(--card)}
 .tren{font-size:13px;line-height:1.85;color:var(--ink2);background:rgba(22,163,74,.07);border-left:3px solid var(--brand);padding:10px 12px;border-radius:0 8px 8px 0}
 .trpts{margin:0;padding-left:18px;font-size:12px;line-height:1.8;color:var(--ink2)}
+/* ---- 阅读方法 + 每日一篇 ---- */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:10px;align-items:flex-start}
+.stepn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:2px}
+.step b{font-size:13px}
+.step p{font-size:12.5px;line-height:1.7;color:var(--ink2);margin:2px 0 0}
+.dailyhint{font-size:12px;color:var(--ink3);margin:0 2px 8px}
 /* ---- 动作库 ---- */
 .libgrid{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .libcard{display:flex;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
@@ -618,10 +625,21 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 
     <div id="pubArtView">
       <div class="banner"><span>ⓘ</span><span>本站不转载外刊原文（版权限制，且本机无法访问这三家站点）。下面是<b>原创精读范文</b>：题材与结构对标 The Economist / The Guardian / The New York Times 的对应栏目，用于四六级难度的精读训练；栏目入口在页面底部。</span></div>
+      <div class="card" style="margin-bottom:12px">
+        <h2>怎么读：通读 → 精读 → 复盘</h2>
+        <div class="steps">
+          <div class="step"><span class="stepn">1</span><div><b>通读</b><p>先快速通读一遍全文，了解文章大意，边读边标记。</p></div></div>
+          <div class="step"><span class="stepn">2</span><div><b>精读</b><p>逐段逐句精读，死磕每个知识点：<br>① 查生词　② 写手译稿　③ 画思维导图</p></div></div>
+          <div class="step"><span class="stepn">3</span><div><b>复盘</b><p>做好笔记、及时复习、查漏补缺：未掌握的重点看，已掌握的大略看；生词要复习背诵。</p></div></div>
+        </div>
+      </div>
       <div id="artList" class="artlist"></div>
       <div class="card" style="margin-top:14px">
         <h2>栏目入口（跳转原文）</h2>
         <div id="plinks"></div>
+        <h2 style="margin-top:16px">获取外刊的渠道</h2>
+        <div id="plinks2"></div>
+        <p class="note">Magazine Lib 与 emagazines 是常见的免费外刊下载站；刊物内容版权归原出版方所有，请仅作个人学习使用，有条件的建议订阅正版。</p>
         <p class="note">这三家刊物对四六级阅读的意义：The Economist 的 Leaders 常被改编成考研/六级阅读；The Guardian 长文适合练段落逻辑；NYT Well 的健康科普结构清晰、逻辑词密集。</p>
       </div>
     </div>
@@ -1299,6 +1317,13 @@ var PERIODICAL_LINKS = [
   { name: 'The New York Times · Well', url: 'https://www.nytimes.com/section/well', note: '健康科普，结构清晰，六级仔细阅读常考' },
   { name: 'The Economist · Science & technology', url: 'https://www.economist.com/science-and-technology', note: '科技类说明文，术语密度高' },
   { name: 'The Guardian · Education', url: 'https://www.theguardian.com/education', note: '教育话题，四级阅读常见背景' }
+];
+
+
+/* 获取外刊的渠道（来自用户提供的资料） */
+var READ_SOURCES = [
+  { name: 'Magazine Lib · 外刊下载库', url: 'https://magazinelib.com/', note: '按刊名和期号找 PDF 杂志，经济学人 / 卫报等重点刊物都有' },
+  { name: 'emagazines · 英语杂志社', url: 'https://emagazines.com/', note: '英语原版杂志在线阅读与下载' }
 ];
 
 (function () {
@@ -2575,28 +2600,33 @@ var PERIODICAL_LINKS = [
 
   function renderPeriodicals() {
     if (typeof ARTICLES === 'undefined') return;
-    $('#artList').innerHTML = ARTICLES.map(function (a, i) {
-      return '<details class="art">' +
+    // 每日一篇：按日期自动轮换
+    var baseD = new Date(todayStr() + 'T00:00:00');
+    var doy = Math.floor((baseD - new Date(baseD.getFullYear(), 0, 0)) / 864e5);
+    var todayIdx = doy % ARTICLES.length;
+    var art = ARTICLES[todayIdx];
+    $('#artList').innerHTML = '<div class="dailyhint">今日文章 <b>' + (todayIdx + 1) + ' / ' + ARTICLES.length + '</b>　·　每天自动换一篇</div>' +
+      '<details class="art" open>' +
         '<summary>' +
-          '<span class="artt">' + esc(a.title) + '</span>' +
-          '<span class="artmeta"><i class="pubb">' + esc(a.pub) + '</i><i class="lvb">' + esc(a.level) + '</i><i>' + a.words + ' 词</i></span>' +
+          '<span class="artt">' + esc(art.title) + '</span>' +
+          '<span class="artmeta"><i class="pubb">' + esc(art.pub) + '</i><i class="lvb">' + esc(art.level) + '</i><i>' + art.words + ' 词</i></span>' +
         '</summary>' +
         '<div class="artbody">' +
-          '<div class="artcn">' + esc(a.cn) + ' · ' + esc(a.tag) + '</div>' +
-          '<p class="artguide">' + esc(a.guide) + '</p>' +
-          a.body.map(function (p) { return '<p class="artp">' + esc(p) + '</p>'; }).join('') +
+          '<div class="artcn">' + esc(art.cn) + ' · ' + esc(art.tag) + '</div>' +
+          '<p class="artguide">' + esc(art.guide) + '</p>' +
+          art.body.map(function (p) { return '<p class="artp">' + esc(p) + '</p>'; }).join('') +
           '<h4 class="arth4">核心词</h4>' +
-          '<div class="vocs">' + a.vocab.map(function (v) {
+          '<div class="vocs">' + art.vocab.map(function (v) {
             return '<div class="voc"><b>' + esc(v.w) + '</b> <em>' + esc(v.pos) + '</em> ' + esc(v.zh) +
               (v.ex ? '<span class="vex">' + esc(v.ex) + '</span>' : '') + '</div>';
           }).join('') + '</div>' +
           '<h4 class="arth4">长难句</h4>' +
-          a.sentences.map(function (x) {
+          art.sentences.map(function (x) {
             return '<div class="sent"><div class="sen">' + esc(x.en) + '</div><div class="snote">' + esc(x.note) + '</div></div>';
           }).join('') +
           '<h4 class="arth4">理解题</h4>' +
-          a.quiz.map(function (q, qi) {
-            return '<div class="quiz" data-key="' + i + '-' + qi + '">' +
+          art.quiz.map(function (q, qi) {
+            return '<div class="quiz" data-key="' + todayIdx + '-' + qi + '">' +
               '<div class="qq">' + esc(q.q) + '</div>' +
               '<div class="opts">' + q.opts.map(function (o, oi) {
                 return '<button type="button" class="opt" data-pick="' + oi + '">' + String.fromCharCode(65 + oi) + '. ' + esc(o) + '</button>';
@@ -2604,7 +2634,6 @@ var PERIODICAL_LINKS = [
               '<div class="qwhy" hidden></div></div>';
           }).join('') +
         '</div></details>';
-    }).join('');
 
     // 答题：点击选项立刻判分
     $$('#artList .opt').forEach(function (b) {
@@ -2623,6 +2652,10 @@ var PERIODICAL_LINKS = [
     });
 
     $('#plinks').innerHTML = PERIODICAL_LINKS.map(function (l) {
+      return '<div class="plink"><a href="' + l.url + '" target="_blank" rel="noopener">' + esc(l.name) + '</a><span>' + esc(l.note) + '</span></div>';
+    }).join('');
+
+    $('#plinks2').innerHTML = (typeof READ_SOURCES !== 'undefined' ? READ_SOURCES : []).map(function (l) {
       return '<div class="plink"><a href="' + l.url + '" target="_blank" rel="noopener">' + esc(l.name) + '</a><span>' + esc(l.note) + '</span></div>';
     }).join('');
 
