@@ -3102,6 +3102,23 @@ var READ_SOURCES = [
     });
   }
 
+  function setArtMode(m) {
+    state.pubMode = (m === 'en' || m === 'zh') ? m : 'both';
+    save();
+    applyArtMode();
+    PUB_CACHE_KEY = '';
+    renderPeriodicals(true);
+    // 重渲染后按当前模式同步一次：只显示中文 ⇒ 译文全部展开
+    $$('#artList .slzh').forEach(function (z) { z.hidden = (state.pubMode !== 'zh'); });
+    $$('#artList .sl').forEach(function (sl) { sl.setAttribute('aria-pressed', String(state.pubMode === 'zh')); });
+    var allBtn = document.querySelector('#artList .zhshow');
+    if (allBtn) {
+      allBtn.dataset.all = state.pubMode === 'zh' ? '0' : '1';
+      allBtn.textContent = state.pubMode === 'zh' ? '全部收起译文' : '全部展开译文';
+    }
+    if (PUB_VIEW === 'tr') setPubView('art');
+  }
+
   function applyArtMode() {
     var m = state.pubMode || 'both';
     var box = $('#artList');
@@ -3118,27 +3135,6 @@ var READ_SOURCES = [
   }
 
   function setTrainView(v) {
-    $$('#pubSeg button').forEach(function (b) {
-      b.onclick = function () { setPubView(b.dataset.pv); };
-    });
-    $$('#artModeSeg button').forEach(function (b) {
-      b.onclick = function () {
-        state.pubMode = b.dataset.m;
-        save();
-        applyArtMode();
-        // 切到「只看中文」时需要把句子译文全部展开
-        if (state.pubMode === 'zh') {
-          $$('#artList .slzh').forEach(function (z) { z.hidden = false; });
-        }
-        PUB_CACHE_KEY = '';
-        renderPeriodicals(true);
-        // 重渲染后把所有句子译文按当前模式同步一次（只显示中文时要全部展开）
-        $$('#artList .slzh').forEach(function (z) { z.hidden = (state.pubMode !== 'zh'); });
-        $$('#artList .sl').forEach(function (sl) { sl.setAttribute('aria-pressed', String(state.pubMode === 'zh')); });
-        var allBtn = document.querySelector('#artList .zhshow');
-        if (allBtn) { allBtn.dataset.all = state.pubMode === 'zh' ? '0' : '1'; allBtn.textContent = state.pubMode === 'zh' ? '全部收起译文' : '全部展开译文'; }
-      };
-    });
     $$('#trainViewSeg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === v)); });
     $('#trainPlanView').hidden = v !== 'plan';
     $('#trainLibView').hidden = v !== 'lib';
@@ -3500,6 +3496,15 @@ var READ_SOURCES = [
   function bind() {
     $$('.tabs button').forEach(function (b) {
       b.onclick = function () { switchTab(b.dataset.tab); };
+    });
+
+    // 外刊页：精读 / 四六级翻译 视图切换（必须在这里绑定，不能等到切训练视图时才绑）
+    $$('#pubSeg button').forEach(function (b) {
+      b.onclick = function () { setPubView(b.dataset.pv); };
+    });
+    // 阅读三档模式：只看英文 / 英中对照 / 只看中文
+    $$('#artModeSeg button').forEach(function (b) {
+      b.onclick = function () { setArtMode(b.dataset.m); };
     });
     $('#themeBtn').onclick = function () {
       var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
