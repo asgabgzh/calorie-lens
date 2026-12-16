@@ -500,6 +500,8 @@ button,.chip,.rrow,.mealseg button,.addbtn,.exrow,.lrow,.libcard,.ttile,.plink{t
 .wcue[aria-pressed="true"] .cuedot{background:var(--brand);border-color:var(--brand)}
 .planTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 0}
 .planTools .muted{font-size:11.5px}
+/* 计划编辑区的按钮是"带文字"的 iconbtn，必须让它按内容宽度，不能用 32px 方框 */
+.planTools .iconbtn,.planAdd .iconbtn{width:auto;padding:0 12px;height:32px;font-size:12.5px;white-space:nowrap;flex:none}
 .planAdd{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .planAdd select,.planAdd input{height:32px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:0 8px;font-size:12.5px;min-width:0}
 .planAdd select{flex:1 1 150px}
@@ -1892,7 +1894,7 @@ var READ_SOURCES = [
   var P_REF = [10, 20], F_REF = [15, 30], C_REF = [55, 75];
   var SPLIT = { p: 15, f: 30, c: 55 };
   var LS = 'calorielens.v1';
-  var BUILD_STAMP = '2026-12-16 20:56';      // 构建时注入，用于确认是不是最新版
+  var BUILD_STAMP = '2026-12-16 21:12';      // 构建时注入，用于确认是不是最新版
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
