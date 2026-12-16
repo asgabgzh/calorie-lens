@@ -462,6 +462,19 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .histrow{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .histrow:last-child{border-bottom:0}
 .histrow .hd{color:var(--ink3);font-size:12px}
+/* ---- 今日概览 + 动作库加入训练 ---- */
+.todaygrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.todaygrid{grid-template-columns:1fr}}
+.ttile{background:linear-gradient(180deg,var(--soft),var(--card));border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ttile .tk{font-size:11px;letter-spacing:.06em;color:var(--ink3);text-transform:uppercase}
+.ttile .tv{font-size:19px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ttile .tv small{font-size:11.5px;font-weight:500;color:var(--ink3);margin-left:4px}
+.ttile .ts{font-size:12px;color:var(--ink2);line-height:1.55}
+.ttile .tbtn{margin-top:auto;align-self:flex-start;width:auto;padding:0 12px;height:32px;font-size:12.5px}
+.libadd{width:auto;padding:0 10px;height:30px;font-size:12px;margin-top:6px;align-self:flex-start}
+.exself{font-style:normal;font-size:10px;padding:1px 6px;border-radius:999px;background:var(--brand-soft);color:var(--brand);margin-left:5px;vertical-align:middle}
+.exdel{flex:none;width:24px;height:24px;border-radius:8px;color:var(--ink3);font-size:15px;line-height:1;display:grid;place-items:center;margin-top:2px}
+.exdel:hover{background:rgba(220,38,38,.12);color:var(--over)}
 /* ---- 视觉细节 ---- */
 @media(hover:hover){
   ::-webkit-scrollbar{width:9px;height:9px}
@@ -517,6 +530,10 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 
   <!-- ============ 记录 ============ -->
   <section class="pane on" id="pane-log" role="tabpanel">
+    <div class="card" id="todayCard">
+      <h2>今日概览 <span class="r" id="todayMeta"></span></h2>
+      <div class="todaygrid" id="todayBody"></div>
+    </div>
     <div class="grid2">
       <div>
         <div class="card">
@@ -1648,7 +1665,7 @@ var READ_SOURCES = [
       planDay: null,
       quote: { date: null, shift: 0 },
       pubMode: 'both',
-      train: { history: [], checks: {}, calendar: {}, done: {}, selDate: null, viewMonth: null }
+      train: { history: [], checks: {}, calendar: {}, done: {}, extra: {}, selDate: null, viewMonth: null }
     };
   }
   function loadState() {
@@ -1725,8 +1742,25 @@ var READ_SOURCES = [
           if (!dk || !pid) return null;
           return { date: dk, day: pid, ts: clampNum(h.ts, 0, 4e12, 0), done: clampNum(h.done, 0, 100, 0), total: clampNum(h.total, 0, 100, 0) };
         }).filter(Boolean);
+        var extra = {};
+        var elimit = 60;
+        Object.keys(typeof tr.extra === 'object' && tr.extra ? tr.extra : {}).forEach(function (k) {
+          if (elimit-- <= 0) return;
+          var dk = safeDateKey(k);
+          if (!dk || !Array.isArray(tr.extra[k])) return;
+          extra[dk] = tr.extra[k].slice(0, 20).map(function (e) {
+            if (!e || typeof e !== 'object') return null;
+            var nm = safeStr(e.n, 40);
+            if (!nm) return null;
+            return {
+              n: nm,
+              part: safeStr(e.part, 8),
+              cues: (Array.isArray(e.cues) ? e.cues : []).slice(0, 5).map(function (c) { return safeStr(c, 80); })
+            };
+          }).filter(Boolean);
+        });
         m.train = {
-          history: hist, checks: checks, calendar: cal, done: done,
+          history: hist, checks: checks, calendar: cal, done: done, extra: extra,
           selDate: safeDateKey(tr.selDate),
           viewMonth: safeMonth(tr.viewMonth)
         };
@@ -2141,6 +2175,49 @@ var READ_SOURCES = [
       '<div class="mrow"><span class="mn">膳食纤维</span>' +
       '<span class="tbar"><i style="width:' + clamp(t.fib / (tgt / 1000 * 14), 0, 100) + '%;background:var(--ink3)"></i></span>' +
       '<span class="mv"><b>' + fmt(t.fib, 1) + '</b> / ' + fmt(tgt / 1000 * 14, 0) + ' g</span></div>';
+
+    renderToday();
+  }
+
+  function todayArticleIndex() {
+    if (typeof ARTICLES === 'undefined' || !ARTICLES.length) return 0;
+    var base = new Date(todayStr() + 'T00:00:00');
+    var doy = Math.floor((base - new Date(base.getFullYear(), 0, 0)) / 864e5);
+    return doy % ARTICLES.length;
+  }
+
+  /* ================= 今日概览（首页那张卡） ================= */
+  function renderToday() {
+    var el = $('#todayBody');
+    if (!el) return;
+    var t = totals(), tgt = targetKcal();
+    var tdee = calcBMR(state.profile) * (+state.profile.pal || 1.4);
+    var def = tdee - t.kcal;
+    var key = todayStr();
+    var dayId = state.train.calendar[key];
+    var exs = dayExercises(key);
+    var doneToday = !!state.train.done[key];
+    var dayLabel = dayId ? (planDay(dayId).name + ' · ' + planDay(dayId).title) : (exs.length ? '自选训练' : '休息日');
+    var art = (typeof ARTICLES !== 'undefined' && ARTICLES.length) ? ARTICLES[todayArticleIndex()] : null;
+    $('#todayMeta').textContent = key.slice(5).replace('-', '/');
+    var pct = tgt ? Math.round(t.kcal / tgt * 100) : 0;
+    el.innerHTML =
+      '<div class="ttile"><div class="tk">热量</div>' +
+        '<div class="tv">' + fmt(t.kcal) + '<small>/ ' + fmt(tgt) + ' kcal</small></div>' +
+        '<div class="ts">' + (def >= 0 ? '今日缺口 −' + fmt(def) : '今日盈余 +' + fmt(-def)) + ' kcal · 达成 ' + pct + '%</div>' +
+        '<button type="button" class="iconbtn tbtn" data-go="log">继续记录</button></div>' +
+      '<div class="ttile"><div class="tk">训练</div>' +
+        '<div class="tv">' + esc(dayLabel) + '</div>' +
+        '<div class="ts">' + (doneToday ? '✓ 今天已完成打卡' : (exs.length ? exs.length + ' 个动作待打卡' : '还没安排，建议 ' + planDay(suggestDayId()).name)) + '</div>' +
+        '<button type="button" class="iconbtn tbtn" data-go="train">' + (doneToday ? '查看记录' : '去打卡') + '</button></div>' +
+      '<div class="ttile"><div class="tk">今日一篇</div>' +
+        '<div class="tv" style="font-size:14px;line-height:1.45">' + (art ? esc(art.title) : '—') + '</div>' +
+        '<div class="ts">' + (art ? esc(art.pub) + ' · ' + esc(art.level) + ' · 第 ' + (todayArticleIndex() + 1) + '/' + ARTICLES.length + ' 篇' : '') + '</div>' +
+        '<button type="button" class="iconbtn tbtn" data-go="read">去精读</button></div>';
+
+    $$('#todayBody .tbtn').forEach(function (b) {
+      b.onclick = function () { switchTab(b.dataset.go); };
+    });
   }
 
   /* ================= 营养分析页 ================= */
@@ -2769,19 +2846,32 @@ var READ_SOURCES = [
     }
     return 'd1';
   }
-  function trainChecks(dateStr) {
+  // 某一天实际要练的动作 = 计划里的动作 + 从动作库自选加入的
+  function dayExercises(dateStr) {
     var dayId = state.train.calendar[dateStr];
-    if (!dayId) return [];
-    var d = planDay(dayId);
+    var base = dayId ? planDay(dayId).exercises.map(function (ex) {
+      return { n: ex.n, s: ex.s, rest: ex.rest, cues: ex.cues };
+    }) : [];
+    var extra = (state.train.extra || {})[dateStr] || [];
+    return base.concat(extra.map(function (e) {
+      return { n: e.n, s: '自选', rest: '—', cues: e.cues || [], extra: true };
+    }));
+  }
+
+  function trainChecks(dateStr) {
+    var exs = dayExercises(dateStr);
+    if (!exs.length) return [];
     var old = state.train.checks[dateStr];
-    var ok = Array.isArray(old) && old.length === d.exercises.length && old.every(function (c, i) {
-      return Array.isArray(c) && c.length === d.exercises[i].cues.length;
+    var ok = Array.isArray(old) && old.length === exs.length && old.every(function (c, i) {
+      return Array.isArray(c) && c.length === exs[i].cues.length;
     });
     if (!ok) {
       var legacy = Array.isArray(old) ? old : [];
-      var arr = d.exercises.map(function (ex, i) {
-        var done = typeof legacy[i] === 'boolean' ? legacy[i] : false;
-        return ex.cues.map(function () { return done; });
+      var arr = exs.map(function (ex, i) {
+        var prev = legacy[i];
+        var prevArr = Array.isArray(prev) ? prev : null;
+        var done = typeof prev === 'boolean' ? prev : false;
+        return ex.cues.map(function (_, j) { return prevArr ? !!prevArr[j] : done; });
       });
       state.train.checks[dateStr] = arr;
       return arr;
@@ -2815,8 +2905,34 @@ var READ_SOURCES = [
           '<p class="libintro">' + esc(x.intro) + '</p>' +
           '<ul class="libcues">' + x.cues.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' +
           '<div class="libby">图：' + esc(x.credit) + ' · ' + esc(x.license) + ' · wger.de</div>' +
+          '<button type="button" class="iconbtn libadd" data-id="' + esc(x.id) + '">＋ 加入今日训练</button>' +
         '</div></div>';
     }).join('');
+
+    $$('#libList .libadd').forEach(function (b) {
+      b.onclick = function () { addLibToToday(b.dataset.id); };
+    });
+  }
+
+  function addLibToToday(id) {
+    if (typeof LIBRARY === 'undefined') return;
+    var item = LIBRARY.filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!item) return;
+    var key = todayStr();
+    if (!state.train.extra) state.train.extra = {};
+    var list = state.train.extra[key] || (state.train.extra[key] = []);
+    if (list.some(function (e) { return e.n === item.cn; })) { toast('「' + item.cn + '」已在今天的训练里'); return; }
+    if (list.length >= 20) { toast('今天的自选动作最多 20 个'); return; }
+    list.push({
+      n: safeStr(item.cn, 40),
+      part: safeStr(item.part, 8),
+      cues: (item.cues || []).slice(0, 5).map(function (c) { return safeStr(c, 80); })
+    });
+    state.train.selDate = key;
+    save();
+    renderTrain();
+    renderToday();
+    toast('已加入今日训练：' + item.cn);
   }
 
   var PUB_VIEW = 'art';
@@ -2871,9 +2987,7 @@ var READ_SOURCES = [
     }
     PUB_CACHE_KEY = cacheKey;
     // 每日一篇：按日期自动轮换
-    var baseD = new Date(todayStr() + 'T00:00:00');
-    var doy = Math.floor((baseD - new Date(baseD.getFullYear(), 0, 0)) / 864e5);
-    var todayIdx = doy % ARTICLES.length;
+    var todayIdx = todayArticleIndex();
     var art = ARTICLES[todayIdx];
     $('#artList').innerHTML = '<div class="dailyhint">今日文章 <b>' + (todayIdx + 1) + ' / ' + ARTICLES.length + '</b>　·　每天自动换一篇</div>' +
       '<details class="art" open>' +
@@ -3030,6 +3144,7 @@ var READ_SOURCES = [
     if (!t.calendar) t.calendar = {};
     if (!t.done) t.done = {};
     if (!t.checks) t.checks = {};
+    if (!t.extra) t.extra = {};
 
     var todayPlan = t.calendar[todayStr()];
     $('#trainHint').textContent = todayPlan
@@ -3043,6 +3158,7 @@ var READ_SOURCES = [
     $('#trainTips').innerHTML = TRAIN_TIPS.map(function (x) {
       return '<div class="tip ' + x.type + '"><span class="ti">' + x.icon + '</span><span>' + x.text + '</span></div>';
     }).join('');
+    renderToday();
   }
 
   function renderCalendar() {
@@ -3137,13 +3253,14 @@ var READ_SOURCES = [
     var t = state.train, key = t.selDate;
     var dayId = t.calendar[key];
     var title = key.slice(5).replace('-', '/') + ' ' + weekdayName(key);
-    if (!dayId) {
+    var exs = dayExercises(key);
+    if (!dayId && !exs.length) {
       $('#dayTitle').textContent = title + ' · 休息日';
-      $('#trainDay').innerHTML = '<div class="empty">这天没有安排训练。<br>点上面日历下的 Day 1 / Day 2 / Day 3 给它排一套，或保持「休息」。</div>';
+      $('#trainDay').innerHTML = '<div class="empty">这天没有安排训练。<br>点上面日历下的 Day 1 / Day 2 / Day 3 给它排一套，或者去「动作库」挑几个动作加进今天。</div>';
       return;
     }
-    var d = planDay(dayId);
-    $('#dayTitle').textContent = title + ' · ' + d.name + ' ' + d.title;
+    var d = dayId ? planDay(dayId) : { name: '自选训练', title: '', minutes: '30–45', id: 'custom', exercises: [] };
+    $('#dayTitle').textContent = title + ' · ' + (dayId ? d.name + ' ' + d.title : '自选训练');
     var checks = trainChecks(key);
     var totalCues = 0, doneCues = 0, doneEx = 0;
     checks.forEach(function (c) {
@@ -3157,21 +3274,24 @@ var READ_SOURCES = [
     var lo = Math.round(3.5 * weight * 0.75), hi = Math.round(5.0 * weight * 0.75);
     $('#trainDay').innerHTML =
       '<div class="trainmeta"><span>⏱ 约 ' + d.minutes + ' 分钟</span>' +
-        '<span>🔥 约 ' + lo + '–' + hi + ' kcal（按 ' + weight + ' kg 估，MET 3.5–5.0）</span>' +
-        '<span>已勾 ' + doneCues + '/' + totalCues + ' 条要点（' + doneEx + '/' + d.exercises.length + ' 个动作）</span>' +
+        (dayId ? '<span>🔥 约 ' + lo + '–' + hi + ' kcal（按 ' + weight + ' kg 估，MET 3.5–5.0）</span>' : '') +
+        '<span>已勾 ' + doneCues + '/' + totalCues + ' 条要点（' + doneEx + '/' + exs.length + ' 个动作）</span>' +
         (isDone ? '<span class="pill ok">已完成</span>' : '') + '</div>' +
       '<div class="cuehint">点任意一条要领标记完成（划掉）；点动作左侧方框＝整个动作全勾</div>' +
-      d.exercises.map(function (ex, i) {
+      exs.map(function (ex, i) {
         var cc = checks[i];
         var all = cc.every(Boolean);
         return '<div class="exrow" data-i="' + i + '" role="checkbox" tabindex="0" aria-checked="' + all + '">' +
           '<span class="exbox">' + (all ? '✓' : '') + '</span>' +
-          '<span class="exbody"><span class="exn">' + esc(ex.n) + '</span>' +
+          '<span class="exbody"><span class="exn">' + esc(ex.n) +
+            (ex.extra ? ' <em class="exself">自选</em>' : '') + '</span>' +
           '<span class="exmeta"><b>' + esc(ex.s) + '</b><span>组间 ' + esc(ex.rest) + '</span></span>' +
           '<span class="cuelist">' + cc.map(function (ok, j) {
             return '<button type="button" class="cue" data-i="' + i + '" data-cue="' + j + '" aria-pressed="' + ok + '">' +
               '<span class="cuedot"></span>' + esc(ex.cues[j]) + '</button>';
-          }).join('') + '</span></span></div>';
+          }).join('') + '</span></span>' +
+          (ex.extra ? '<button type="button" class="exdel" data-i="' + i + '" aria-label="移除自选动作">×</button>' : '') +
+          '</div>';
       }).join('') +
       '<button class="donebtn' + (isDone ? ' ghost' : '') + '" id="doneBtn">' +
         (isDone ? '已完成 ✓（点此撤销）' : '完成本次训练并记录（已勾 ' + doneCues + '/' + totalCues + ' 条要点）') + '</button>';
@@ -3186,6 +3306,22 @@ var READ_SOURCES = [
       }
       row.onclick = toggleAll;
       row.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleAll(); } };
+    });
+
+    $$('#trainDay .exdel').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var i = +b.dataset.i;
+        var list = (t.extra && t.extra[key]) || [];
+        var planLen = dayId ? planDay(dayId).exercises.length : 0;
+        var idx = i - planLen;
+        if (idx >= 0 && idx < list.length) {
+          list.splice(idx, 1);
+          if (!list.length && t.extra) delete t.extra[key];
+          save(); renderTrain(); renderToday();
+          toast('已从今天移除该动作');
+        }
+      };
     });
 
     $$('#trainDay .cue').forEach(function (b) {
@@ -3207,10 +3343,10 @@ var READ_SOURCES = [
       }
       if (doneCues === 0) { toast('先勾几条完成的动作要领吧'); return; }
       t.done[key] = true;
-      t.history.push({ date: key, day: d.id, ts: Date.now(), done: doneEx, total: d.exercises.length });
+      t.history.push({ date: key, day: dayId || 'd1', ts: Date.now(), done: doneEx, total: exs.length });
       if (t.history.length > 60) t.history = t.history.slice(-60);
       save(); renderTrain();
-      toast(d.name + ' · ' + d.title + ' 已完成（' + doneCues + '/' + totalCues + ' 条要点）');
+      toast((dayId ? d.name + ' · ' + d.title : '自选训练') + ' 已完成（' + doneCues + '/' + totalCues + ' 条要点）');
     };
   }
 
