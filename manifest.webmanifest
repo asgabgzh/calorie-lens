@@ -1,7 +1,7 @@
 {
-  "name": "热量镜 CalorieLens · 今日饮食热量",
-  "short_name": "热量镜",
-  "description": "输入今天吃了什么，算出热量与三大营养素供能比，并对照 WHO/FAO 参考区间给出的调整建议。",
+  "name": "顾梓浩的奇思妙想",
+  "short_name": "奇思妙想",
+  "description": "顾梓浩的奇思妙想：热量记录与缺口、新手三分化训练与动作库、四六级外刊精读与翻译。单文件离线可用，数据只存本机。",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "./",

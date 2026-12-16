@@ -1,8 +1,8 @@
-/* 热量镜 CalorieLens · Service Worker（构建时由 build-pwa.mjs 注入缓存名）
+/* 顾梓浩的奇思妙想 · Service Worker（构建时由 build-pwa.mjs 注入缓存名）
    整站就一个 HTML（数据、图标、样式全内联），缓存策略很简单：
    安装时逐个预缓存外壳（allSettled，个别文件失败不影响整体），
    之后 cache-first + 后台更新，断网也能打开。 */
-const CACHE = 'calorielens-fc72e2f1ea';
+const CACHE = 'calorielens-dce1a6756b';
 const ASSETS = [
   './',
   './index.html',
