@@ -151,7 +151,7 @@ section.pane.on{display:block}
 .rrow .rk em{display:block;font-style:normal;font-weight:400;font-size:10.5px;color:var(--ink3);text-align:right}
 .rrow .tag{font-size:10px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--ink3);white-space:nowrap}
 /* ---- 食物缩略图（矢量字形 + 分类色底） ---- */
-.thumb{flex:none;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Segoe UI Symbol",sans-serif;line-height:1;user-select:none;overflow:hidden}
+.thumb{flex:none;display:grid;place-items:center;grid-template-columns:1fr;padding:0;gap:0;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Segoe UI Symbol",sans-serif;line-height:1;user-select:none;overflow:hidden}
 .thumb.sm{width:28px;height:28px;font-size:16px;border-radius:9px}
 .thumb.md{width:36px;height:36px;font-size:20px;border-radius:11px}
 .thumb.lg{width:44px;height:44px;font-size:25px;border-radius:13px}
@@ -209,10 +209,10 @@ section.pane.on{display:block}
 .donutwrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:14px}
 .donut{flex:none}
 .legend{flex:1;min-width:190px}
-.lg{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:8px;padding:5px 0;font-size:13px}
-.lg i{width:9px;height:9px;border-radius:3px}
-.lg .lgv{font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
-.lg .lgv b{color:var(--ink);font-weight:600}
+.lgrow{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:8px;padding:5px 0;font-size:13px}
+.lgrow i{width:9px;height:9px;border-radius:3px}
+.lgrow .lgv{font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
+.lgrow .lgv b{color:var(--ink);font-weight:600}
 .macros{margin-top:6px}
 .mrow{display:grid;grid-template-columns:64px 1fr 96px;align-items:center;gap:10px;padding:7px 0;font-size:13px}
 .mrow .mn{color:var(--ink2)}
@@ -307,7 +307,7 @@ button,.chip,.rrow,.mealseg button,.addbtn,.exrow,.lrow,.libcard,.ttile,.plink{t
   .search input,.lctrl input,.field input,.field select,#fTarget,.cform input{font-size:16px}
   .grams input[type=number]{font-size:17px}
 }
-@media(max-width:430px){.rrow .tag{display:none}.lg{font-size:12.5px}}
+@media(max-width:430px){.rrow .tag{display:none}.lgrow{font-size:12.5px}}
 /* ---- 训练 ----
    （主体样式复用已有卡片/分段按钮；这里补动作行、完成按钮、历史列表） */
 .exrow{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px dashed var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1670,7 +1670,7 @@ var READ_SOURCES = [
   var P_REF = [10, 20], F_REF = [15, 30], C_REF = [55, 75];
   var SPLIT = { p: 15, f: 30, c: 55 };
   var LS = 'calorielens.v1';
-  var BUILD_STAMP = '2026-12-16 20:27';      // 构建时注入，用于确认是不是最新版
+  var BUILD_STAMP = '2026-12-16 20:33';      // 构建时注入，用于确认是不是最新版
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -2510,7 +2510,7 @@ var READ_SOURCES = [
       ['var(--c)', '碳水', ep.c],
       ['var(--a)', '酒精', ep.a]
     ].filter(function (x) { return x[2].g > 0.05; }).map(function (x) {
-      return '<div class="lg"><i style="background:' + x[0] + '"></i><span>' + x[1] + '</span>' +
+      return '<div class="lgrow"><i style="background:' + x[0] + '"></i><span>' + x[1] + '</span>' +
         '<span class="lgv"><b>' + fmt(x[2].g, 1) + '</b> g · ' + fmt(x[2].share) + '%</span></div>';
     }).join('') || '<div class="muted">还没有摄入记录</div>';
 
