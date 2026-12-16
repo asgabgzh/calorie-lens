@@ -354,6 +354,10 @@ button,.chip,.rrow,.mealseg button,.addbtn{touch-action:manipulation;-webkit-tap
 .trshow{margin:10px 0;padding:7px 12px;border-radius:9px;border:1px solid var(--brand);color:var(--brand);font-size:12.5px;font-weight:600;background:var(--card)}
 .tren{font-size:13px;line-height:1.85;color:var(--ink2);background:rgba(22,163,74,.07);border-left:3px solid var(--brand);padding:10px 12px;border-radius:0 8px 8px 0}
 .trpts{margin:0;padding-left:18px;font-size:12px;line-height:1.8;color:var(--ink2)}
+/* ---- 中文参考译文 ---- */
+.zhshow{margin:12px 0 4px;padding:7px 12px;border-radius:9px;border:1px solid var(--brand);color:var(--brand);font-size:12.5px;font-weight:600;background:var(--card)}
+.zhbody{border-left:3px solid var(--brand);background:rgba(22,163,74,.06);border-radius:0 8px 8px 0;padding:8px 12px;margin-bottom:6px}
+.zhbody p{font-size:13px;line-height:1.85;color:var(--ink2);margin:6px 0}
 /* ---- 阅读方法 + 每日一篇 ---- */
 .steps{display:flex;flex-direction:column;gap:10px}
 .step{display:flex;gap:10px;align-items:flex-start}
@@ -1026,6 +1030,7 @@ var ARTICLES = [
       'Sleep also protects mood and attention, both of which shape how much you absorb in class. A tired student can read a page three times and still not know what it said.',
       'The practical lesson is simple: treat sleep as part of studying, not as its opposite. A regular bedtime and a dark, quiet room cost far less than a tutoring class.'
     ],
+    zh: ["学生常常把睡眠当作考试临近时最先能削减的东西。这逻辑听起来合理：在床上的时间少了，看书的时间就多了。然而，关于记忆的研究讲的是另一个故事。在深度睡眠中，大脑会重放你白天学到的内容，并把它转入长期储存。打断这个过程，你午夜学的东西可能撑不到第二天早上。","这个效应很容易在自己身上验证。学一组单词，然后睡八个小时。改天只睡五个小时，重复这个实验。大多数人睡足一晚之后能记住的明显更多。","睡眠还保护情绪和注意力，而这两者都决定了你在课堂上能吸收多少。一个疲惫的学生可以把一页书读三遍，却还是不知道它说了什么。","实际的结论很简单：把睡眠当成学习的一部分，而不是它的对立面。固定的就寝时间，加上一间黑暗安静的房间，成本远低于一节辅导课。"],
     guide: '一篇典型的「反常识」科普短文：先说大家怎么想，再用研究反驳，最后给可执行建议。四六级阅读里这类「study shows / research suggests」结构极常见。',
     vocab: [
       { w: 'cut', pos: 'v.', zh: '削减；削减（时间、开支）', ex: 'They cut the budget by a third.' },
@@ -1058,6 +1063,7 @@ var ARTICLES = [
       'The risk is not mass unemployment but a broken pipeline. If no one learns judgement at twenty-three, there will be no senior managers at thirty-five. Some companies have noticed. They are creating structured first jobs: short rotations, heavy feedback, and a human review of every automated output.',
       'The lesson for students is uncomfortable but clear. Being able to use the tools is no longer an advantage; it is the baseline. What stands out is the ability to explain why a result is wrong.'
     ],
+    zh: ["每一代人都被告知，职业阶梯的第一级正在消失；而每一代人都会找到新的第一级。这次不同的是那级台阶的形状。入门级工作过去意味着简单的任务，这些任务能教会人判断力：起草、核对、总结、解决小问题。而这些恰恰是如今的软件能又快又便宜地完成的事。","于是公司招的初级员工更少，对招进来的人要求却更高。一个初级分析师被期待去监管一个工具，而不是产出初稿。这是更难的工作，也是更差的训练场。","风险不是大规模失业，而是人才梯队断裂。如果没人能在二十三岁学会判断，三十五岁就不会有资深管理者。有些公司已经意识到了。它们正在设立结构化的第一份工作：短期轮岗、密集反馈，以及每一份自动化产出都要有人复核。","对学生的启示令人不舒服，但很清楚。会用工具已经不再是优势，而是底线。真正出挑的，是能解释一个结果为什么错了的能力。"],
     guide: '经济学人 Leaders 的典型写法：先破除一个常见说法（每代人都说入门岗位在消失），再指出这次的真正不同，最后给出判断和建议。注意作者如何在 180 词内完成「让步—转折—结论」。',
     vocab: [
       { w: 'rung', pos: 'n.', zh: '（梯子的）横档；阶层', ex: 'She is on the lowest rung of the ladder.' },
@@ -1090,6 +1096,7 @@ var ARTICLES = [
       'Quiet, it turns out, is rarely about silence. It is about predictability. A road that hums steadily is easier to live beside than one that erupts every ninety seconds. Residents describe the difference in emotional terms: they stop bracing themselves.',
       'The politics are harder than the engineering. Quiet benefits everyone nearby, but costs are concentrated on a few. Still, a growing number of cities now publish noise budgets the way they publish air-quality data, and residents have started to ask why one street should carry more of it than another.'
     ],
+    zh: ["在二十世纪的大部分时间里，吵闹的城市就是成功的城市。车流、工地和深夜酒吧都被看作生机的标志。直到过去二十年，规划者才开始把噪音当作污染，而不是氛围。","改变始于测量。便宜的传感器如今让市政委员会能逐街绘制声音地图，而地图常常出人意料。在欧洲某座城市，最吵的角落原来是一个公交站所在的十字路口——公交车每次要空转八分钟。重新设计时刻表后，大部分噪音消失了，一辆车都没少。","原来，安静很少是关于「无声」的。它是关于可预测性。一条持续嗡嗡响的路，比一条每九十秒就爆一次的，更容易让人住在旁边。居民用情绪的词来描述这种差别：他们不用再绷着了。","政治比工程更难。安静让附近每个人都受益，但成本却集中在少数人身上。尽管如此，越来越多的城市现在像公布空气质量数据一样公布噪音预算，居民也开始问：为什么这条街要承担更多噪音？"],
     guide: '卫报长文的常见开头：一个反直觉的历史判断（噪音曾是繁荣的标志），然后落到具体城市的具体角落，最后回到公共政策。注意它如何用一个小案例（公交站）撑起一个观点。',
     vocab: [
       { w: 'atmosphere', pos: 'n.', zh: '氛围；（此处）环境基调', ex: 'The cafe has a relaxed atmosphere.' },
@@ -1122,6 +1129,7 @@ var ARTICLES = [
       'Neither problem is dramatic on a single day. They matter over months, which is exactly the timescale that is hard to notice.',
       'A more useful rule than «never eat packaged food» is to add rather than subtract. Keep the quick meal, and put a bowl of tomatoes or a bag of frozen vegetables beside it. The goal is not a perfect diet. It is a diet that still contains the things convenience tends to leave out.'
     ],
+    zh: ["方便食品不是道德上的失败。它是对一个真实问题的解决方案：人们很忙，厨房很小，做饭要花掉许多家庭已经没有的时间。值得问的不是我们该不该吃它，而是它悄悄替换掉了什么。","当一餐是被「拼装」而不是被「烹饪」出来的时候，有两样东西往往消失了。第一是蔬菜。一份即食餐纸面上可以营养均衡，却几乎不含纤维。第二是多样性。家常菜会随季节、随什么便宜而变化；而一份包装餐，七月和十二月味道一样。","这两个问题单独一天看都不严重。它们是以月为单位显现的，而这恰恰是难以察觉的时间尺度。","比「永远别吃包装食品」更有用的规则是：做加法，而不是做减法。留着那顿快手餐，在旁边加一碗西红柿或一袋冷冻蔬菜。目标不是完美饮食，而是让饮食里仍然有那些被方便食品省略掉的东西。"],
     guide: 'NYT Well 的风格：先解除读者的道德压力（方便食品不是道德失败），再讲机制（它替换掉了什么），最后给一个「加法而非减法」的可执行建议。特别注意 add rather than subtract 这种对比表达。',
     vocab: [
       { w: 'household', pos: 'n.', zh: '家庭；一家人', ex: 'Most households own a car.' },
@@ -1154,6 +1162,7 @@ var ARTICLES = [
       'The practical difference is in method, not talent. Children learn by being surrounded; adults learn by being systematic. Twenty minutes a day, with a clear goal and immediate feedback, beats a weekly class that is easy to skip.',
       'The hardest part is tolerating the middle stage, when you can read a menu but not a contract, and every conversation feels like an exam. Adults are used to being competent. Language learning asks them to be a beginner again, in public, for longer than is comfortable. Those who succeed are rarely the most talented; they are the ones who find that tolerable.'
     ],
+    zh: ["「成年人学不了语言」这个观念，是教育领域最有用的迷思之一。它给每个人一个借口，却不给任何人方法。成年人确实失去了一些东西：不费力就吸收口音的能力，以及甘愿听起来很蠢好几个月的意愿。","他们得到的，通常被低估了。成年人知道怎么学习。他们会发现规律、记笔记、问出精准的问题。他们也有理由：一份工作、一个伴侣、一本想读原著的书。","实际的差别在方法，而不在天赋。孩子靠被包围来学；成年人靠系统来学。每天二十分钟，目标明确、反馈即时，胜过一节容易逃掉的每周课。","最难的，是忍受中间那个阶段：你能读菜单，却读不了合同；每一次对话都像一场考试。成年人习惯了胜任。而语言学习要求他们重新当一次初学者——在公共场合，时间比你舒服的长度更长。成功的人往往不是最有天赋的；他们是那些觉得这种状态可以忍受的人。"],
     guide: '卫报式长文的一贯写法：先用一句话把一个流行观念「拆掉」（myth），再逐层给证据，最后落在情绪层面（成年人怕丢脸）。注意 myth / underestimate / tolerate 这组词的咬合。',
     vocab: [
       { w: 'myth', pos: 'n.', zh: '（流行的）错误观念；神话', ex: 'It is a myth that we use 10% of the brain.' },
@@ -1186,6 +1195,7 @@ var ARTICLES = [
       'Hence the odd pattern of modern office life. Buildings are emptier on Mondays and Fridays and busier on the days in between. Desks are shared. Rooms are bigger and corridors are wider, because the point is to bump into people rather than to sit near them.',
       'The risk is that the office becomes a privilege. Those who can use it casually gain the informal knowledge that never appears in a document. Those who cannot may be competent, productive and still invisible. How firms handle that gap will matter more than how many days they demand.'
     ],
+    zh: ["三年来，关于远程办公的争论被框定为自由与控制之间的较量。这个框架已经过时了。多数公司现在接受：总有一些工作会在家里完成；而真正有意思的问题是——办公室是用来做什么的。","正在浮现的答案是：做那些远程做起来很别扭的事。带新人、化解冲突、启动一个还没有计划的项目。这些事在当下要花更多时间，但之后省下的要多得多。","于是出现了现代办公生活的奇怪图景：周一周五楼里更空，中间几天更挤。工位共享。会议室更大，走廊更宽——因为目的不是挨着坐，而是能碰上人。","风险在于，办公室会变成一种特权。能随意使用办公室的人，会得到那些从不出现在文档里的非正式知识。不能的人，可能很能干、很高产，却始终「看不见」。公司如何处理这个差距，会比它们要求到岗多少天更重要。"],
     guide: '经济学人式论证：先说旧争论（自由 vs 控制）已经过时，再给新问题（办公室存在的理由），然后用具体现象支撑，最后指出一个被忽略的公平问题。',
     vocab: [
       { w: 'frame', pos: 'v.', zh: '把……框定为；构建（说法）', ex: 'The debate was framed as a choice.' },
@@ -2615,6 +2625,8 @@ var READ_SOURCES = [
           '<div class="artcn">' + esc(art.cn) + ' · ' + esc(art.tag) + '</div>' +
           '<p class="artguide">' + esc(art.guide) + '</p>' +
           art.body.map(function (p) { return '<p class="artp">' + esc(p) + '</p>'; }).join('') +
+          (art.zh ? '<button type="button" class="zhshow">显示中文参考译文</button>' +
+            '<div class="zhbody" hidden>' + art.zh.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' : '') +
           '<h4 class="arth4">核心词</h4>' +
           '<div class="vocs">' + art.vocab.map(function (v) {
             return '<div class="voc"><b>' + esc(v.w) + '</b> <em>' + esc(v.pos) + '</em> ' + esc(v.zh) +
@@ -2634,6 +2646,14 @@ var READ_SOURCES = [
               '<div class="qwhy" hidden></div></div>';
           }).join('') +
         '</div></details>';
+
+    $$('#artList .zhshow').forEach(function (b) {
+      b.onclick = function () {
+        var box = b.nextElementSibling;
+        box.hidden = !box.hidden;
+        b.textContent = box.hidden ? '显示中文参考译文' : '隐藏中文参考译文';
+      };
+    });
 
     // 答题：点击选项立刻判分
     $$('#artList .opt').forEach(function (b) {
