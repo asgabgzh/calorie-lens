@@ -2,7 +2,7 @@
    整站就一个 HTML（数据、图标、样式全内联），缓存策略很简单：
    安装时逐个预缓存外壳（allSettled，个别文件失败不影响整体），
    之后 cache-first + 后台更新，断网也能打开。 */
-const CACHE = 'calorielens-87d7809f2c';
+const CACHE = 'calorielens-ae1b22ab40';
 const ASSETS = [
   './',
   './index.html',
